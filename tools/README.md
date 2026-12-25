@@ -366,7 +366,7 @@ cross-library rankings or certify general speedups. Follow the
 
 The [Gram and harmonic-restriction reproduction](../docs/research/split-spectral-reproduction.md)
 uses `reproduce_split_spectra.py` for PETLS Sections 4.4/4.5 and basic LOBPCG
-Algorithms 1/2. The `Gram and positive-spectrum reproduction` CI job runs its
+Algorithms 1/2. The `Gram and positive-spectrum reproduction` reference job runs its
 focused numerical tests and controls with pinned NumPy/SciPy/SymPy/GUDHI.
 It retains raw spectra, iteration traces and the paper-basic clustered-search
 failure separately from the explicit project rank correction. It does not
@@ -374,7 +374,7 @@ certify author-software execution, Rust parity or production optimization.
 The [bounded split-spectral Rust parity tool](../docs/research/split-spectral-rust.md)
 compares `examples/split_spectra.rs` with the hash-pinned first-round #145
 transcription. It supports immutable historical inputs with `--frozen` and a
-freshly frozen platform replay. The `Split-spectral Rust parity` CI job retains
+freshly frozen platform replay. The `Split-spectral Rust parity` reference job retains
 both ordinary results and expected basic-solver failures; it does not use the
 Python SVD correction as a Rust basic-solver expectation.
 

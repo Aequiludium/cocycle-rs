@@ -147,7 +147,7 @@ evidence of a speedup. Numerical cutoff ranks and small residuals are not exact
 rank or smallest-index certificates. A request smaller than a repeated cluster
 does not establish its complete multiplicity.
 
-The `Gram and positive-spectrum reproduction` CI job replays the mathematical
+The `Gram and positive-spectrum reproduction` reference job replays the mathematical
 controls and uploads raw results with 14-day retention. A configured job is not
 a passing hosted run; inspect its exact revision. Historical local raw runs
 are not a public archive. Rust parity and subsequent optimization remain

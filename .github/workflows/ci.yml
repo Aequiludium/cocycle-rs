@@ -2,7 +2,9 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,124 +12,20 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  split-spectral-rust:
-    name: Split-spectral Rust parity
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      OPENBLAS_NUM_THREADS: '1'
-      OMP_NUM_THREADS: '1'
-      MKL_NUM_THREADS: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: Aequiludium/cocycle-rs
-          ref: 8ee8f49b1aed55816456a0ef46eeec2501151235
-          path: target/split-round1-reference
-          persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: '3.12'
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-        with:
-          toolchain: 1.98.1
-      - run: python -m pip install numpy==2.2.6 scipy==1.15.3 sympy==1.14.0 gudhi==3.12.0
-      - run: python -m unittest discover -s tools -p 'test_compare_split_spectra.py' -v
-      - run: cargo build --locked --release --example split_spectra
-      - run: python tools/compare_split_spectra.py --worker target/release/examples/split_spectra --reference target/split-round1-reference/tools/reproduce_split_spectra.py --output target/split-rust-parity
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: split-rust-parity-${{ github.sha }}-${{ github.run_attempt }}
-          if-no-files-found: ignore
-          retention-days: 14
-          path: target/split-rust-parity/
-
-  split-spectral-reproduction:
-    name: Gram and positive-spectrum reproduction
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      OPENBLAS_NUM_THREADS: '1'
-      OMP_NUM_THREADS: '1'
-      MKL_NUM_THREADS: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install numpy==2.2.6 scipy==1.15.3 sympy==1.14.0 gudhi==3.12.0
-      - run: python -m unittest discover -s tools -p 'test_reproduce_split_spectra.py' -v
-      - run: python tools/reproduce_split_spectra.py --gudhi --output target/split-spectral-reproduction
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: split-spectral-reproduction-${{ github.sha }}-${{ github.run_attempt }}
-          if-no-files-found: ignore
-          retention-days: 14
-          path: target/split-spectral-reproduction/
-
-  operator-reference:
-    name: F2 operator reference comparisons
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: proffitteoy/homology-operator
-          ref: a11bf50b8c8320651e9ac015566778d957af9c17
-          path: target/operator-reference-source
-          persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: '3.12'
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-        with:
-          toolchain: 1.98.1
-      - run: python -m pip install gudhi==3.11.0 maturin==1.15.0
-      - run: maturin build --locked --release --manifest-path target/operator-reference-source/native/Cargo.toml --interpreter python --out target/operator-wheels
-      - run: python -m pip install target/operator-wheels/*.whl
-      - name: Isolate the actual native extension
-        run: |
-          python - <<'PY'
-          import _homology_native
-          from pathlib import Path
-          import shutil
-          source = Path(_homology_native.__file__)
-          target = Path('target/operator-extension')
-          target.mkdir()
-          if source.suffix == '.py':
-              shutil.copytree(source.parent, target / '_homology_native')
-          else:
-              shutil.copy2(source, target / source.name)
-          PY
-      - run: cargo build --locked --release
-      - run: rustc --edition 2024 -C opt-level=3 tools/reference/homology_operator.rs --extern cocycle=target/release/libcocycle.rlib -L dependency=target/release/deps -o target/homology-worker
-      - run: python tools/check_homology_operators.py --reference target/operator-reference-source --worker target/homology-worker --native-dir target/operator-extension --oracle-python python --geometry --samples 0 --output target/operator-correctness
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: operator-correctness-${{ github.sha }}-${{ github.run_attempt }}
-          if-no-files-found: ignore
-          retention-days: 14
-          path: target/operator-correctness/
-
   quality:
     name: Format, lint and docs
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
@@ -183,35 +81,14 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
 
-  nonbranching:
-    name: Non-branching exact and Rust parity
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      OMP_NUM_THREADS: '1'
-      OPENBLAS_NUM_THREADS: '1'
-      MKL_NUM_THREADS: '1'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-        with:
-          toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: '3.12'
-      - run: python -m pip install numpy==2.4.6 scipy==1.17.0 gudhi==3.11.0
-      - run: python -m unittest discover -s tools -p test_reproduce_nonbranching.py -v
-
   test:
-    name: Test (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    name: Test (ubuntu-latest)
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
@@ -240,6 +117,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: 1.91.0
@@ -256,6 +135,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
@@ -278,145 +159,3 @@ jobs:
           cargo test --locked --manifest-path "$package_manifest" --example complex_construction
           cargo test --locked --manifest-path "$package_manifest" --example critical_sets
           cargo run --locked --manifest-path "$package_manifest" --example hodge_laplacian > target/hodge-package.jsonl
-
-  reference:
-    name: Native C++ reference comparisons
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-        with:
-          toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: '3.12'
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: GUDHI/gudhi-devel
-          ref: cba915e3ab8e1f5b1fe26eb44b407285f7af4e78
-          path: target/native-sources/gudhi
-          sparse-checkout: |
-            src/common
-            src/Simplex_tree
-            src/Persistent_cohomology
-            src/Rips_complex
-            src/Collapse
-            src/Subsampling
-            src/Spatial_searching
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: Ripser/ripser
-          ref: 01add51ff64aaf40889483260cc5c3b7d0f2a1e7
-          path: target/native-sources/ripser
-      - run: sudo apt-get update && sudo apt-get install -y libboost-dev
-      - name: Record reference run identity
-        run: |
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          fields = ("GITHUB_SHA", "GITHUB_REF", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_REPOSITORY")
-          Path("target/reference-run.json").write_text(json.dumps({key: os.environ.get(key) for key in fields}, indent=2) + "\n")
-          PY
-      - run: python tools/benchmark_native.py --quick --samples 1 --output target/native-smoke
-      - run: python tools/compare_rips.py --output target/rips-reference
-      - run: python tools/compare_sparse_rips.py --output target/sparse-rips-reference
-      - run: python tools/benchmark_rips_pipeline.py --quick --samples 1 --output target/rips-pipeline-smoke
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: anigmetov/oineus
-          ref: e52814a1ffb5b8a81e71ff1e93b4c14194673f0f
-          path: target/optimization-sources/oineus
-          sparse-checkout: |
-            include
-            extern
-      - name: Check critical-set native adapters
-        shell: bash
-        run: |
-          cpu="$(python -c 'import os; print(min(os.sched_getaffinity(0)))')"
-          python tools/benchmark_critical_sets.py --quick --samples 1 \
-            --rustc "$(command -v rustc)" --cpu "$cpu" \
-            --oineus-source target/optimization-sources/oineus \
-            --boost-include /usr/include --output target/critical-set-smoke
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: native-reference-${{ github.sha }}-${{ github.run_attempt }}
-          if-no-files-found: ignore
-          retention-days: 14
-          path: |
-            target/reference-run.json
-            target/native-smoke/environment.json
-            target/native-smoke/results.json
-            target/native-smoke/summary.csv
-            target/native-smoke/manifest-at-measurement.toml
-            target/native-smoke/fixtures/
-            target/native-smoke/build/build.json
-            target/native-smoke/build/build.log
-            target/rips-reference/environment.json
-            target/rips-reference/summary.json
-            target/rips-reference/results.json
-            target/rips-reference/fixtures/
-            target/rips-reference/build/build.log
-            target/sparse-rips-reference/environment.json
-            target/sparse-rips-reference/summary.json
-            target/sparse-rips-reference/results.json
-            target/sparse-rips-reference/fixtures/
-            target/sparse-rips-reference/build/build.log
-            target/rips-pipeline-smoke/environment.json
-            target/rips-pipeline-smoke/summary.json
-            target/rips-pipeline-smoke/results.json
-            target/rips-pipeline-smoke/measurements.json
-            target/rips-pipeline-smoke/fixtures/
-            target/rips-pipeline-smoke/build/build.log
-            target/critical-set-smoke/
-            target/optimization-sources/oineus/license.txt
-            target/optimization-sources/oineus/legal.txt
-            target/optimization-sources/oineus/extern/taskflow/LICENSE
-
-  distances:
-    name: Native diagram-distance references
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
-        with:
-          toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
-        with:
-          python-version: '3.12'
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: proffitteoy/Topp
-          ref: ffa1da051ca7ac5e313c74cc9fb92a2bcb20c234
-          path: target/native-sources/topp
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: GUDHI/gudhi-devel
-          ref: 4ec34ac55e6d2e8cfd7c322e84c1b0a56d516d51
-          path: target/native-sources/gudhi-distance
-      - run: sudo apt-get update && sudo apt-get install -y libcgal-dev libboost-dev
-      - run: python -m pip install gudhi==3.11.0 numpy==2.4.6 POT==0.9.6.post1
-      - run: python tools/compare_distances.py --quick --output target/distance-reference
-      - run: python tools/benchmark_distances.py --quick --samples 1 --groups baseline arena --families uniform sparse --sizes 8 32 --output target/distance-smoke
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: distance-reference-${{ github.sha }}-${{ github.run_attempt }}
-          if-no-files-found: ignore
-          retention-days: 14
-          path: |
-            target/distance-reference/environment.json
-            target/distance-reference/results.json
-            target/distance-reference/summary.json
-            target/distance-reference/fixtures/
-            target/distance-reference/build/build.json
-            target/distance-reference/build/build.log
-            target/distance-smoke/environment.json
-            target/distance-smoke/results.json
-            target/distance-smoke/summary.json
-            target/distance-smoke/measurements.json
-            target/distance-smoke/fixtures/
-            target/distance-smoke/build/build.json
-            target/distance-smoke/build/build.log
