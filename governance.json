@@ -53,6 +53,17 @@
         "persistence.independent_oracle",
         "persistence.resource_recovery"
       ],
+      "propertyEvidence": {
+        "persistence.output_semantics": {
+          "rustTests": ["rips"]
+        },
+        "persistence.independent_oracle": {
+          "rustTests": ["rips_expansion", "prime_fields"]
+        },
+        "persistence.resource_recovery": {
+          "rustTests": ["rips_resources"]
+        }
+      },
       "requires": [],
       "timeoutSeconds": 1200
     },
@@ -73,6 +84,11 @@
       "properties": [
         "performance.protocol_integrity"
       ],
+      "propertyEvidence": {
+        "performance.protocol_integrity": {
+          "pythonUnittest": true
+        }
+      },
       "requires": [],
       "timeoutSeconds": 600,
       "platforms": [
@@ -92,6 +108,20 @@
         "performance.exact_revision",
         "performance.output_parity"
       ],
+      "propertyEvidence": {
+        "performance.integrated_public_paths": {
+          "reported": true
+        },
+        "performance.complete_cost": {
+          "reported": true
+        },
+        "performance.exact_revision": {
+          "reported": true
+        },
+        "performance.output_parity": {
+          "reported": true
+        }
+      },
       "requires": [
         "GOVERNANCE_GUDHI_SOURCE",
         "GOVERNANCE_RIPSER_SOURCE"

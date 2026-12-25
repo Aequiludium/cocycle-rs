@@ -2,13 +2,117 @@
 // It runs repository-owned commands only when explicitly invoked in that checkout.
 import { createHash } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
-import { mkdir, readFile, writeFile, open } from "node:fs/promises";
+import { mkdir, readFile, writeFile, open, rm } from "node:fs/promises";
 import { resolve, join, isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const hash = text => createHash("sha256").update(text).digest("hex");
 const git = (root, args) => execFileSync("git", args, {cwd:root,encoding:"utf8",stdio:["pipe","pipe","pipe"]}).trim();
 const sorted = object => Object.fromEntries(Object.entries(object).sort(([a],[b]) => a.localeCompare(b,"en")));
+const isPlainObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
+const validPropertyStatuses = new Set(["passed","failed","incomplete"]);
+const SKIP_PATTERN = /(?:#|ℹ)\s*(?:skipped|todo|cancelled)\s+[1-9]\d*|# tests 0\b|ℹ tests 0\b|test result: ok\.\s+0 passed\b|test result: ok\.\s+\d+ passed;\s+0 failed;\s+[1-9]\d* ignored\b|Ran 0 tests\b|OK \(skipped=[1-9]/;
+
+function validatePropertyEvidence(check) {
+  const evidence = check.propertyEvidence;
+  if (!isPlainObject(evidence)) throw Error("Invalid property evidence");
+  const expected = [...check.properties].sort().join("\u0000");
+  if (Object.keys(evidence).sort().join("\u0000") !== expected) throw Error("Invalid property evidence");
+  for (const spec of Object.values(evidence)) {
+    if (!isPlainObject(spec)) throw Error("Invalid property evidence");
+    const keys = Object.keys(spec);
+    if (keys.length !== 1) throw Error("Invalid property evidence");
+    if (keys[0] === "rustTests") {
+      if (!Array.isArray(spec.rustTests) || !spec.rustTests.length ||
+        !spec.rustTests.every(name => typeof name === "string" && /^[A-Za-z0-9_.-]+$/.test(name)) ||
+        new Set(spec.rustTests).size !== spec.rustTests.length) throw Error("Invalid property evidence");
+    } else if (keys[0] === "pythonUnittest") {
+      if (spec.pythonUnittest !== true) throw Error("Invalid property evidence");
+    } else if (keys[0] === "reported") {
+      if (spec.reported !== true) throw Error("Invalid property evidence");
+    } else throw Error("Invalid property evidence");
+  }
+}
+
+function parseRustSuites(text) {
+  const suites = new Map();
+  let current = null;
+  for (const line of text.split(/\r?\n/)) {
+    const running = line.match(/^\s*Running\s+tests[\\/]([^\s()]+)\s+\(/);
+    if (running) {
+      current = running[1].replace(/\\/g,"/").replace(/\.rs$/,"");
+      continue;
+    }
+    const result = line.match(/^\s*test result:\s+(ok|FAILED)\.\s+(\d+) passed;\s+(\d+) failed;\s+(\d+) ignored\b/);
+    if (result && current !== null) {
+      const next = {ok:result[1] === "ok",passed:Number(result[2]),failed:Number(result[3]),ignored:Number(result[4])};
+      const prior = suites.get(current);
+      if (prior) {
+        prior.ok = prior.ok && next.ok;
+        prior.passed += next.passed;
+        prior.failed += next.failed;
+        prior.ignored += next.ignored;
+      } else suites.set(current,next);
+      current = null;
+    }
+  }
+  return suites;
+}
+
+function evaluateLogProperty(text, spec) {
+  if (Array.isArray(spec.rustTests)) {
+    const suites = parseRustSuites(text);
+    const missing = spec.rustTests.filter(name => !suites.has(name));
+    if (missing.length) return {status:"incomplete",evidence:`missing Rust test target(s): ${missing.join(", ")}`};
+    const entries = spec.rustTests.map(name => [name,suites.get(name)]);
+    const detail = entries.map(([name,result]) =>
+      `${name}: ${result.passed} passed, ${result.failed} failed, ${result.ignored} ignored`).join("; ");
+    if (entries.some(([,result]) => !result.ok || result.failed > 0)) return {status:"failed",evidence:detail};
+    if (entries.some(([,result]) => result.passed === 0 || result.ignored > 0)) return {status:"incomplete",evidence:detail};
+    return {status:"passed",evidence:detail};
+  }
+  if (spec.pythonUnittest === true) {
+    const ran = text.match(/^Ran (\d+) tests? in /m);
+    if (!ran) return {status:"incomplete",evidence:"missing Python unittest summary"};
+    const count = Number(ran[1]);
+    if (count === 0) return {status:"incomplete",evidence:"Ran 0 tests"};
+    if (/^FAILED\b/m.test(text)) return {status:"failed",evidence:`Ran ${count} tests; FAILED`};
+    if (/^OK \(skipped=[1-9]\d*\)/m.test(text)) return {status:"incomplete",evidence:`Ran ${count} tests; skipped tests`};
+    if (/^OK$/m.test(text)) return {status:"passed",evidence:`Ran ${count} tests; OK`};
+    return {status:"incomplete",evidence:"unittest summary not OK"};
+  }
+  return {status:"incomplete",evidence:"missing property result"};
+}
+
+async function readReportedProperties(file) {
+  let text;
+  try {
+    text = await readFile(file,"utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return {present:false,values:{}};
+    throw error;
+  }
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return {present:true,values:{},error:"invalid property result JSON"};
+  }
+  if (!isPlainObject(parsed)) return {present:true,values:{},error:"property results must be a JSON object"};
+  return {present:true,values:parsed};
+}
+
+function evaluateReportedProperty(reported, property) {
+  if (!reported.present) return {status:"incomplete",evidence:"missing reported property result"};
+  if (reported.error) return {status:"incomplete",evidence:reported.error};
+  if (!Object.hasOwn(reported.values,property)) return {status:"incomplete",evidence:"missing reported property result"};
+  const entry = reported.values[property];
+  if (!isPlainObject(entry) || !validPropertyStatuses.has(entry.status) ||
+    (entry.evidence !== undefined && typeof entry.evidence !== "string")) {
+    return {status:"incomplete",evidence:"invalid reported property result"};
+  }
+  return {status:entry.status,evidence:entry.evidence ?? ""};
+}
 
 export async function verifyProject(args = process.argv.slice(2), root = process.cwd()) {
   const features = [], components = {}, inputVersions = {};
@@ -72,26 +176,31 @@ export async function verifyProject(args = process.argv.slice(2), root = process
   const environment = `platform=${process.platform}/${process.arch}; node=${process.version}; runner=${hash(await readFile(new URL(import.meta.url)))}; inputs=${JSON.stringify(sorted(inputVersions))}`;
   // Secrets are inherited by the child, never serialized or printed by this runner.
   const env = {...process.env};
+  if (targets.target?.revision) env.GOVERNANCE_TARGET_REVISION = targets.target.revision;
   if (workspaces.web) env.TEST_WEB_DIRECTORY = workspaces.web;
   if (workspaces.api) env.TEST_API_DIRECTORY = workspaces.api;
   for (const check of checks) {
     if (!/^[a-z][a-z0-9_.-]{0,99}$/.test(check.id) || !Array.isArray(check.command) || !check.command.length ||
       !check.command.every(value => typeof value === "string" && value.length > 0) || !Array.isArray(check.properties) || !check.properties.length ||
       !Number.isInteger(check.timeoutSeconds) || check.timeoutSeconds < 1 || check.timeoutSeconds > 7200) throw Error("Invalid check definition");
+    validatePropertyEvidence(check);
     const missing = (check.requires ?? []).filter(key => !env[key]);
     const platformUnavailable = check.platforms && !check.platforms.includes(process.platform);
     const log = join(output,`${check.id}.log`);
-    let exitCode = null, failureType, status = "incomplete";
-    if (issues.some(issue => !issue.startsWith("Uncommitted ")) || missing.length || platformUnavailable) {
+    const propertyFile = join(output,`${check.id}.properties.json`);
+    const artifacts = [log];
+    let exitCode = null, failureType, status = "incomplete", assertions;
+    if (issues.length || missing.length || platformUnavailable) {
       failureType = "environment";
       await writeFile(log,[...issues,...missing.map(name => `Missing environment ${name}`),
         ...(platformUnavailable ? [`Required platforms: ${check.platforms.join(",")}; actual: ${process.platform}`] : [])].join("\n")+"\n");
     } else {
+      await rm(propertyFile,{force:true});
       const file = await open(log,"w");
       const [program,...commandArgs] = check.command;
       const executable = program === "node" ? process.execPath : program === "python3" ? env.PYTHON ?? program : program;
       const result = await new Promise(resolveResult => {
-        const child = spawn(executable,commandArgs,{cwd:root,env,stdio:["ignore",file.fd,file.fd],windowsHide:true,timeout:check.timeoutSeconds*1000,killSignal:"SIGKILL"});
+        const child = spawn(executable,commandArgs,{cwd:root,env:{...env,GOVERNANCE_PROPERTY_RESULTS:propertyFile},stdio:["ignore",file.fd,file.fd],windowsHide:true,timeout:check.timeoutSeconds*1000,killSignal:"SIGKILL"});
         child.once("error",error => resolveResult({error}));
         child.once("close",(code,signal) => resolveResult({code,signal}));
       });
@@ -103,20 +212,43 @@ export async function verifyProject(args = process.argv.slice(2), root = process
         exitCode = result.code;
         const text = await readFile(log,"utf8");
         // Zero tests, explicit skips, neutral and missing environments do not discharge obligations.
-        const skipped = /(?:#|ℹ)\s*(?:skipped|todo|cancelled)\s+[1-9]\d*|# tests 0\b|ℹ tests 0\b|test result: ok\. 0 passed|Ran 0 tests\b|OK \(skipped=[1-9]/.test(text);
-        status = exitCode === 0 && !skipped ? "passed" : exitCode === 0 || exitCode === 78 ? "incomplete" : "failed";
-        if (status !== "passed") failureType = exitCode === 78 ? "environment" : exitCode === 0 ? "not_run" : "product";
+        const skipped = SKIP_PATTERN.test(text);
+        if (exitCode === 78) {
+          status = "incomplete";
+          failureType = "environment";
+        } else if (exitCode !== 0) {
+          status = "failed";
+          failureType = "product";
+        } else if (skipped) {
+          status = "incomplete";
+          failureType = "not_run";
+        } else {
+          const reported = await readReportedProperties(propertyFile);
+          if (reported.present) artifacts.push(propertyFile);
+          const evaluated = check.properties.map(property =>
+            check.propertyEvidence[property].reported === true
+              ? {property,...evaluateReportedProperty(reported,property)}
+              : {property,...evaluateLogProperty(text,check.propertyEvidence[property])});
+          if (evaluated.every(item => item.status === "passed")) status = "passed";
+          else if (evaluated.some(item => item.status === "failed")) { status = "failed"; failureType = "product"; }
+          else { status = "incomplete"; failureType = "not_run"; }
+          assertions = evaluated.map(item => ({property:item.property,status:item.status,evidence:[log],
+            ...(item.evidence ? {detail:item.evidence} : {})}));
+        }
       }
     }
+    if (!assertions) assertions = check.properties.map(property => ({property,status,evidence:[log]}));
     results.push({check:check.id,status,source:"caller_reported",command:check.command,environment,exitCode,
-      ...(failureType ? {failureType} : {}),assertions:check.properties.map(property => ({property,status,evidence:[log]})),artifacts:[log]});
+      ...(failureType ? {failureType} : {}),assertions,artifacts});
     process.stdout.write(`${check.id}: ${status}\n`);
   }
   // Changes during execution invalidate every result, including companion updates.
-  for (const [name,directory] of Object.entries(workspaces)) {
-    if (git(directory,["rev-parse","HEAD"]) !== targets[name]?.revision || git(directory,["status","--porcelain","--untracked-files=normal"])) {
-      for (const result of results) { result.status = "incomplete"; result.failureType = "environment"; for (const assertion of result.assertions) assertion.status = "incomplete"; }
-      issues.push(`${name} changed while checks ran`);
+  if (results.some(result => result.exitCode !== null)) {
+    for (const [name,directory] of Object.entries(workspaces)) {
+      if (git(directory,["rev-parse","HEAD"]) !== targets[name]?.revision || git(directory,["status","--porcelain","--untracked-files=normal"])) {
+        for (const result of results) { result.status = "incomplete"; result.failureType = "environment"; for (const assertion of result.assertions) assertion.status = "incomplete"; }
+        issues.push(`${name} changed while checks ran`);
+      }
     }
   }
   const report = {summary:"Project verification execution; read individual checks and logs.",execution:{identity:plan.identity,checks:results}};

@@ -50,9 +50,24 @@ retain the original protocol's declared cost exclusions; external validation
 cost is never silently assigned to a worker's compute bin.
 
 Missing setup (exit 78), dirty/changed source, skipped or zero-test commands and
-missing property results remain incomplete. Caller reports and CI source URLs
-remain separate from independently verified execution provenance. Existing full
-CI and native mathematical comparison requirements still apply.
+missing or incomplete property results leave the check incomplete; failed
+commands and failed property results are failed. On successful execution paths,
+checks expose per-property results from their test logs or reported artifact
+files, and assertions mirror those results rather than only the command exit
+code; non-success paths retain command-level incomplete or failed assertions.
+Caller reports and CI source URLs remain separate from independently verified
+execution provenance. Existing full CI and native mathematical comparison
+requirements still apply.
+
+Manifest version 1 requires every check to declare `propertyEvidence` with keys
+exactly matching its `properties`. Each value is one of `{"rustTests": ["rips"]}`
+(non-empty, unique Cargo test target names), `{"pythonUnittest": true}`, or
+`{"reported": true}`. Reported checks must write `GOVERNANCE_PROPERTY_RESULTS` as
+a JSON object keyed by property, with `status` equal to `passed`, `failed`, or
+`incomplete` and optional string `evidence`; missing or malformed results do not
+pass. External manifests without `propertyEvidence` are rejected rather than
+treated as passing; migrate them by mapping every declared property to the test
+target, unittest check, or reported artifact that actually evidences it.
 
 ## Test layers
 
