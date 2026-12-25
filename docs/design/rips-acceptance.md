@@ -72,8 +72,10 @@ number is not permitted. Measurement reports preserve unfavorable observations.
 Local required checks include debug/release tests, Rust 1.91, Clippy, strict
 rustdoc, Markdown examples, Python protocol tests, source checks, package contents
 and packaged examples. Native correctness suites compare exact Rips/flags and
-sparse approximation independently of the timed workers. CI runs the portable
-library suite on Linux, macOS and Windows, and the resource smoke on Linux.
+sparse approximation independently of the timed workers. Required CI runs the
+portable library suite on Linux; the scheduled reference workflow runs the full
+platform tests on macOS and Windows, native correctness suites, and the resource
+smoke.
 
 Local results cannot certify a source revision on hosted operating systems. The release gate still requires a committed revision, hosted CI for that
 revision, review of the package and the [release procedure](../../CONTRIBUTING.md#release-procedure).
