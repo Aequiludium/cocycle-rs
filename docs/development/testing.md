@@ -16,8 +16,9 @@ before composing it with persistence. The distance path adds public context chec
 and private matching oracles. The [reduction tutorial](persistence-reduction.md)
 starts from hand-derived boundary columns, checks transformations independently
 and then exercises source/field/representative integration. The CI quality job exercises all four focused
-commands; platform jobs run their examples and explicitly execute the construction
-example's colocated tests in debug/release. MSRV also runs those example tests.
+commands; the required Ubuntu test job runs their examples and explicitly executes the construction
+example's colocated tests in debug/release. The scheduled reference workflow runs the same full
+platform tests on macOS and Windows; MSRV also runs those example tests.
 
 ## Feature plans and execution evidence
 
@@ -213,19 +214,21 @@ failures or unavailable evidence, never successful comparisons.
 
 ## CI and evidence
 
-CI is configured to run source hygiene/Python syntax checks, all tool unit tests,
-formatting, Clippy, rustdoc, local documentation checks,
-debug/release tests on Linux/macOS/Windows, Rust 1.91 tests/checks, package validation,
-and external comparison smoke checks. Full performance runs are manual, with no
-machine-dependent speed gates. Actual hosted results are available in
+Required CI runs source hygiene/Python syntax checks, all tool unit tests,
+formatting, Clippy, rustdoc, local documentation checks, debug/release tests on
+Linux, Rust 1.91 tests/checks, package validation, and the four focused
+`check_algorithm.py` commands. The scheduled/manual `references.yml` workflow
+runs external comparison smoke checks and the full platform tests on macOS and
+Windows; full performance runs remain manual, with no machine-dependent speed
+gates. Actual hosted results are available in
 [GitHub Actions](https://github.com/Aequiludium/cocycle-rs/actions/workflows/ci.yml);
 check the exact commit rather than inferring success from the workflow definition.
 
-The diagram-distance CI job runs the quick supported comparison and a small
-resource smoke. Full supported acceptance uses `tools/compare_distances.py`
+The scheduled diagram-distance reference job runs the quick supported comparison
+and a small resource smoke. Full supported acceptance uses `tools/compare_distances.py`
 without `--quick`, with the pinned native Topp/fixed-GUDHI and isolated weighted
 GUDHI/POT references. Record the exact tested SHA and retained summary; a quick
-CI pass does not establish that the full suite ran.
+reference pass does not establish that the full suite ran.
 
 Performance evidence is indexed by measured revision and associated PR under
 [benchmarks](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/README.md); execution dates are metadata.
