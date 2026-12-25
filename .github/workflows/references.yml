@@ -510,6 +510,8 @@ jobs:
       - run: cargo run --locked --example diagram_distances
       - run: cargo run --locked --example critical_sets
       - run: cargo run --locked --example homology_operators
+      - run: cargo run --locked --example path_homology
+      - run: cargo run --locked --example path_persistence
       - run: cargo test --locked --example critical_sets
       - run: cargo test --locked --release --example critical_sets
 
@@ -539,5 +541,7 @@ jobs:
       - run: cargo run --locked --example diagram_distances
       - run: cargo run --locked --example critical_sets
       - run: cargo run --locked --example homology_operators
+      - run: cargo run --locked --example path_homology
+      - run: cargo run --locked --example path_persistence
       - run: cargo test --locked --example critical_sets
       - run: cargo test --locked --release --example critical_sets
