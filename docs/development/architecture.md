@@ -2,8 +2,10 @@
 
 [Documentation](../README.md) / Development
 
-This page describes implemented code. Proposed responsibilities and type boundaries
-belong in the [kernel design](../design/kernel.md).
+This page owns the implemented architecture for this checkout, including
+Unreleased additions. The [version status](../README.md#version-and-capability-status)
+separates that scope from releases and dated research. Proposed type boundaries
+belong in the [kernel design](../design/kernel.md) and the input/result reports.
 
 Cocycle is one Rust crate with a small public API. Modules follow mathematical
 responsibilities without requiring each computation to construct every possible
@@ -14,16 +16,51 @@ Algorithm authors can start with the [contribution paths](algorithm-contribution
 for focused descriptor, diagram-distance and explicit-construction workflows. This page owns
 the broader dependency map used for kernel integration.
 
+<a id="six-responsibilities-and-data-routes"></a>
+
+Phase 4 connects six responsibilities within these existing owners. `geometry`
+and `complex` supply data; `filtration` constructs scale-dependent sources and
+exposes stages; `persistence` computes ordinary PH; `diagram` owns results;
+`diagram_distances` compares diagrams; `descriptors` supplies analysis. Concrete
+results preserve context, coverage and optional witnesses. These responsibilities
+do not require six crates or a common source/result registry.
+
+Filtration is optional for single-scale consumers; diagrams and distances are
+optional for direct consumers. Signed incidence can already be read without PH,
+and supplied diagrams can already be compared/analyzed without a source owner.
+The `hodge` domain directly snapshots adjacent signed boundaries from a supplied
+complex or stage and provides standard-real action, explicit matrices and bounded
+dense eigenpairs. It does not request persistence or expand implicit Rips data.
+The [interface guide](../guides/interface-contracts.md) exercises current calls;
+the [route report](../research/route-integration.md) records composed handoffs and
+future requirements. Proposed producers and output types remain outside the
+implemented source tree below.
+
+Real Hodge, Dirac and persistent Laplacian implementations are under review in
+separate PRs, outside this source tree. The [operator interface map](../reference/api.md#operator-interfaces-under-review)
+and guides document their concrete input/result owners and source revisions.
+Their proposed public namespaces are `hodge`, `dirac` and
+`persistent_laplacian`; Hodge/Dirac share a private iterative core, while the
+persistent Schur/Jacobi policy remains separate. This documentation does not
+promote those candidate modules into main or the released crate.
+
 ## Production code
 
 ```text
 src/
   lib.rs                         public domains and Error/Result exports
   error.rs                       shared structured errors
+  persistent_laplacian/
+    mod.rs                       real stage-pair Schur operators and reverse elimination
+    schur.rs                     bounded Jacobi eigensystem and generalized Schur solve
   execution/
     mod.rs                       shared controls and private per-operation budget
   optimization/
     mod.rs                       borrowed-source F2 critical sets; lazy dual and bounded U
+  dirac/
+    mod.rs                       owned real graded Dirac incidence, sparse action and bounded export
+    spectrum.rs                  retained boundary singular modes and verified signed pairs
+  eigensolver.rs                 shared real block LOBPCG and small symmetric Ritz solver
   algebra/
     field/mod.rs                 validated PrimeField and modular arithmetic
     column/mod.rs                private ordered sparse coefficient columns
@@ -41,7 +78,7 @@ src/
       mod.rs                     owned WeightedGraph, edges and queries
       adjacency.rs               compact sorted adjacency construction
     simplicial/
-      mod.rs                     validated SimplicialComplex, lookup and stored incidence
+      mod.rs                     validated SimplicialComplex, incidence, stages and inclusions
       simplex.rs                 canonical vertices, IDs and shared filtration order
       incidence.rs               oriented codimension-one boundary terms
   filtration/
@@ -74,11 +111,16 @@ src/
       order.rs                   compact H1 entry comparison adapter
       cliques.rs                 dense/sparse clique enumeration
       expansion.rs               shared explicit clique construction
+  hodge/
+    mod.rs                       real signed chain windows and sparse Hodge action
+    spectrum.rs                  bounded dense Jacobi eigenpairs and measured errors
+  eigensolver.rs                 shared real block LOBPCG and small dense Ritz solver
   persistence/
-    mod.rs                       public exports and result normalization
+    mod.rs                       public exports and private computation wiring
+    assembly.rs                  shared raw intervals and endpoint normalization
     execution.rs                 compatibility control imports
     builder.rs                   borrowed analysis settings and validated execution
-    source.rs                    sealed extension and private source dispatch
+    source.rs                    sealed extension wiring to source-owned adapters
     options.rs                   compatibility options and signed-scale validation
     filtered.rs                  external filtered-cell validation and source adaptation
     boundary/
@@ -87,7 +129,7 @@ src/
       tests.rs                   hand-derived pairs and independent transformation checks
     union_find.rs                connectivity shared by specialized H0/H1 paths
     simplicial/
-      mod.rs                     explicit analysis and certified range handling
+      mod.rs                     frozen source adapters, analysis and certified ranges
       input.rs                   selected boundary columns from frozen incidence
       cohomology.rs              zero-born prime-field coface reduction with clearing
       representatives/
@@ -96,10 +138,10 @@ src/
         complex.rs               zero-born implicit skeleton materialization
         dual.rs                  scale-specific dual cocycle basis
     rips/
-      mod.rs                     legacy/new Rips entry points and source coverage
+      mod.rs                     legacy/new Rips entry points, builder adapter and coverage
       options.rs                 compatible RipsOptions
       expanded.rs                explicit incidence computation and dimension checks
-      approximation.rs           sparse Rips computation and context assembly
+      approximation.rs           sparse builder/prepared computation and context assembly
     flag/
       mod.rs                     supplied-graph entry points and context
       dispatch.rs                default exact H0/F2 H1/general algorithm selection
@@ -124,6 +166,7 @@ src/
     computation.rs               owned PersistenceResult and source context
     representative.rs            owned chain/cochain terms and local interval IDs
   descriptors/                   diagram-only lifetimes and Betti curves
+  homology_operators/             ordered F2 windows, feasible P, integer costs and finite maps
   diagram_distances/              complete-diagram bottleneck, W1 and W2 matching
     bottleneck/                  geometric decisions, matching and capacity flow
     wasserstein.rs               adaptive routing and component solves
@@ -143,12 +186,21 @@ files. Public paths are re-exported from domains, not every private directory.
 | `geometry` | Input validation and distance access | Error utilities |
 | `complex` | Checked graphs, simplicial incidence and filtered-cell contract | Geometry scalar validation, execution, error utilities |
 | `execution` | Immutable controls and private per-operation budget | Error utilities |
+| `persistent_laplacian` | Bounded real persistent Laplacian, action, complete spectrum and fixed-endpoint elimination | Complex signed incidence, filtration stages/provenance, execution, error utilities |
 | `filtration` | Construction, source context, coverage and private coface access | Geometry, complex, execution, error utilities |
 | `persistence` | Algorithms, options, interval and representative assembly | Algebra, geometry, filtration, diagram, execution |
 | `diagram` | Algorithm-independent result ownership and validation | Algebra field identity, filtration provenance, error utilities |
 | `descriptors` | Read diagrams without recomputing persistence | Diagram, error utilities |
+| `homology_operators` | Validate ordered F2 windows, construct feasible projections, minimize integer chain costs and read finite maps/historical features with simplex pair volumes | Complex/stage access, execution and error utilities; no persistence engine dependency |
 | `diagram_distances` | Match complete diagrams with bottleneck/L-infinity, W1/L-infinity or W2/Euclidean costs | Diagram and filtration scale types, execution, error utilities |
 | `optimization` | Critical sets and maximum-displacement targets on a frozen simplicial source | Complex, algebra sparse reduction, execution, error utilities |
+| `dirac` | Real graded Dirac action, bounded export and signed boundary spectra | Complex signed-cell contract, shared eigensolver, execution, error utilities |
+
+`DiracOperator` freezes supplied signed integer boundaries and ordered degree
+bases, checking the retained chain condition before conversion to f64. It does
+not call persistence, infer a stage or use modular boundary columns. See the
+[Dirac guide](../guides/dirac.md) for source identity, truncation and
+numerical/resource limits.
 
 `CriticalSetWorkspace` is opt-in and reuses the serial F2 lazy reducer. It retains
 primal R/V, constructs dual R/V only
@@ -179,7 +231,7 @@ No backend registry or Alpha/cubical construction is implied. See the
 The generic filtered-cell path is the common boundary-reduction optimization
 owner. Existing zero-born concrete requests retain the shared coface kernel,
 which also serves implicit flag/Rips continuation and fallback. The
-[integration report](../../benches/reports/critical-sets.md) records why both
+[integration report](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/reports/critical-sets.md) records why both
 uniform boundary routing and an H2+-only change were rejected on current main.
 The public interfaces, prime fields, coverage and result ownership are preserved.
 No dense production critical-set backend, engine option or adaptive size threshold
@@ -213,7 +265,12 @@ The worker links the ordinary public crate for its separate `public` checks.
 an owned `SimplicialFiltration`; only expanded topology exposes simplex queries.
 Alternatively, importing `persistence::PersistenceExt` enables `.persistence()`
 and the returned request's `.compute()`. The extension is implemented entirely
-in the consumer module, so filtration never calls persistence.
+in the consumer module, so filtration never calls persistence. Source extension wiring
+in `persistence/source.rs` selects private adapters in the existing `rips/` and
+`simplicial/` computation owners. Those adapters interpret source range, prepare
+input and assemble source-specific context using the terminal's current budget;
+the extension module contains no preparation or mathematical computation.
+The public free functions retain their existing entry paths and budget scope.
 
 Advanced `prepare()` returns an owned exact/approximate source for reuse. Callback
 builders are consumed by preparation or explicit construction; analyses never
@@ -420,6 +477,19 @@ public abstraction only when a concrete capability needs it and its validation
 contract can be specified. A second filtration need not use a simplex-based
 representation: it can share diagrams while owning its own input and algorithm.
 
+General SPD/complex Hodge, general Dirac spectra, scalable persistent spectra
+and optimal F2 projections
+need actual producers and their [input](../research/input-contracts.md#computation-family-preparation-on-main-a7ee9e9)
+and [result contracts](../research/result-contracts.md#computation-family-outputs-and-resources).
+Non-diagram similarities need defined coordinates and units; exporters, external
+learning and automatic feedback need the [handoff contracts](../research/analysis-learning.md).
+None of these algorithms is implemented by the current interfaces.
+
+IDs belong to one owner; ordered bases retain signs and associations. Filtration
+values, spectral Grams and F2 class costs are distinct. Ordinary stage spectra
+would not establish a persistent Laplacian, and critical-set proposals do not
+compute F2 homology projections. Applications own feedback and recomputation.
+
 Current integration has specific limits. `PersistenceExt` is sealed, its Builder
 compute hook is private, and column arithmetic and work budgets are crate-internal.
 `PersistenceData`, `ComputationContext` and `PersistenceResult` have no public
@@ -505,6 +575,13 @@ and dimension evidence. `ComputationContext` reuses `FiltrationContext`, whose
 typed source keeps Rips approximation metadata local to the Rips variant. Stored
 simplex values determine the maximum filtration value; maximum edge value is not
 a generic completeness certificate. Source units are explicit or unspecified.
+
+`SimplicialStage` borrows a source's scale-selected prefix and its optional
+construction wrapper, preserving IDs and signed incidence without allocating
+stage storage. `complex/filtered.rs` exposes its cells through `FilteredComplex`;
+`persistence/source.rs` composes its contextual analysis with the existing
+supplied/certified paths, retaining coverage and skeleton checks. Stage inclusion
+access only accepts increasing scales of the same owner and certificates.
 
 Supplied signed filtrations and non-simplicial cell adapters are covered by
 `tests/filtered_complex.rs`. Alpha geometric predicates and triangulation remain

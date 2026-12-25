@@ -1,7 +1,7 @@
 use super::*;
 use crate::geometry::{DissimilarityView, MatrixLayout};
 use crate::persistence::rips::resolve_rips_range;
-use crate::persistence::{RipsOptions, assemble_diagram, reference};
+use crate::persistence::{RipsOptions, assembly::assemble_diagram, reference};
 
 #[test]
 fn ordered_handoff_failure_discards_partial_output_and_retries() {

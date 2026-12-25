@@ -6,7 +6,7 @@ use super::edges::{ColumnPosition, EdgePosition};
 use crate::execution::WorkBudget;
 use crate::filtration::flag::{DenseFlag, FlagAccess, SimplexEntry, SimplexIndex};
 use crate::geometry::{DissimilarityMatrixView, MatrixLayout};
-use crate::persistence::RawIntervals;
+use crate::persistence::assembly::RawIntervals;
 use crate::{Error, Result};
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap};

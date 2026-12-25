@@ -129,13 +129,13 @@ fn higher_requests_reduce_only_h2_and_above_in_generic_engine() {
                         )
                         .unwrap();
                         assert_eq!(
-                            crate::persistence::assemble_diagram(
+                            crate::persistence::assembly::assemble_diagram(
                                 dimension,
                                 crate::diagram::Coverage::Complete,
                                 actual
                             )
                             .unwrap(),
-                            crate::persistence::assemble_diagram(
+                            crate::persistence::assembly::assemble_diagram(
                                 dimension,
                                 crate::diagram::Coverage::Complete,
                                 expected
@@ -279,7 +279,7 @@ mod continuation_contract {
     use super::super::*;
     use crate::diagram::Coverage;
     use crate::geometry::DissimilarityView;
-    use crate::persistence::assemble_diagram;
+    use crate::persistence::assembly::assemble_diagram;
 
     #[test]
     fn sparse_continuation_and_odd_prime_fallback_keep_their_routes() {

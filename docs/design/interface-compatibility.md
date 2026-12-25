@@ -2,6 +2,12 @@
 
 [Documentation](../README.md) / Design
 
+**Historical preparation gate.** Baseline checks and original PR states below
+certify their recorded revisions. They do not certify a later integration or
+release. Use the [version status](../README.md#version-and-capability-status),
+[current architecture](../development/architecture.md#six-responsibilities-and-data-routes)
+and [executable guide](../guides/interface-contracts.md) for this checkout.
+
 Technical report, 2026-10-09, connecting the full #59–#63 interface preparation
 delivery. This page records the #62 reuse decision and #63 compatibility gate;
 the linked research reports supply the inventory and complete input/result
@@ -15,6 +21,11 @@ frameworks or release.
 | [#61](https://github.com/Aequiludium/cocycle-rs/issues/61) | [Result contracts](../research/result-contracts.md): four result families, availability, exactness/certificates, compatibility, moves/import losses and fixed-source counterexamples |
 | [#62](https://github.com/Aequiludium/cocycle-rs/issues/62) | Existing-API reuse decision below and [executable guide](../guides/interface-contracts.md) |
 | [#63](https://github.com/Aequiludium/cocycle-rs/issues/63) | Dated compatibility verification below; later consumers retain their own mathematics/acceptance |
+
+Subsequent filtration work adds a narrow borrowed `SimplicialStage` and checked
+same-source inclusions. The original inventory and evidence below describe the
+interface preparation baseline; the [stage report](../research/filtration-stages.md)
+records this later capability and its separate validation.
 
 ## Result and scope
 

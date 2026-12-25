@@ -9,10 +9,10 @@ Application workflows and language bindings are outside this crate.
 Use Rust 1.91 or later, rustfmt, and Clippy. The core has no external runtime or
 test dependencies. Python's standard library runs documentation checks and tool
 tests. Native comparisons need a C++17 compiler, Boost headers, and pinned GUDHI
-and Ripser sources; see the [native setup](benches/native/README.md). Diagram-distance
+and Ripser sources; see the [native setup](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/native/README.md). Diagram-distance
 comparisons additionally require a C++20 Topp adapter, CGAL headers and pinned
-Python GUDHI/NumPy/POT packages; see the [distance setup](benches/distances/README.md#prepare-the-reference-environment).
-Other Python TDA wrappers remain [optional checks](tools/legacy-benchmarks.md).
+Python GUDHI/NumPy/POT packages; see the [distance setup](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/distances/README.md#prepare-the-reference-environment).
+Other Python TDA wrappers remain [optional checks](https://github.com/Aequiludium/cocycle-rs/blob/main/tools/legacy-benchmarks.md).
 Algorithm authors can start with the [contribution paths](docs/development/algorithm-contributions.md)
 and the focused commands below. For wider kernel work, start with
 `cargo test --locked` and the [architecture](docs/development/architecture.md).
@@ -79,7 +79,7 @@ quality, test, and MSRV jobs:
 
 ```sh
 cargo fmt --all -- --check
-rustfmt --edition 2024 --check tools/diagram_dump.rs tools/benchmark_driver.rs benches/native/cocycle.rs tools/reference/rips_cocycle.rs tools/reference/sparse_cocycle.rs benches/pipeline/cocycle.rs benches/distances/cocycle.rs
+rustfmt --edition 2024 --check tools/diagram_dump.rs tools/benchmark_driver.rs benches/native/cocycle.rs tools/reference/rips_cocycle.rs tools/reference/sparse_cocycle.rs tools/reference/homology_operator.rs benches/pipeline/cocycle.rs benches/distances/cocycle.rs tools/reference/dirac_cocycle.rs
 rustfmt --edition 2024 --config skip_children=true --check benches/optimization/cocycle.rs benches/optimization/dense_core.rs
 cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-features
@@ -95,9 +95,13 @@ cargo run --locked --example complex_construction
 cargo test --locked --example complex_construction
 cargo test --locked --release --example complex_construction
 cargo run --locked --example diagram_distances
+cargo run --locked --example dirac
 cargo run --locked --example critical_sets
+cargo run --locked --example homology_operators
+cargo run --locked --example persistent_laplacian
 cargo test --locked --example critical_sets
 cargo test --locked --release --example critical_sets
+cargo run --locked --example hodge_laplacian > target/hodge-rust.jsonl
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
 cargo +1.91.0 test --locked --all-features
 cargo +1.91.0 check --locked --all-targets --all-features
@@ -109,13 +113,20 @@ python3 tools/check_docs.py
 python3 -m unittest discover -s tools -p 'test_*.py'
 cargo build --locked
 rustdoc --edition 2024 --test README.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
+rustdoc --edition 2024 -D warnings --test docs/getting-started/quickstart.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
+rustdoc --edition 2024 -D warnings --test docs/guides/diagram-distances.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/guides/rips.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/guides/rips-construction.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/guides/rips-representatives.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/guides/sparse-rips.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
+rustdoc --edition 2024 --test docs/guides/dirac.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/guides/filtered-complexes.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
+rustdoc --edition 2024 --test docs/guides/homology-operators.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/guides/critical-sets.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
+rustdoc --edition 2024 --test docs/guides/persistent-laplacian.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
+rustdoc --edition 2024 -D warnings --test docs/guides/hodge-laplacian.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/guides/interface-contracts.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
+rustdoc --edition 2024 -D warnings --test docs/research/route-integration.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/development/diagram-analysis.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/development/complex-construction.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 --test docs/development/persistence-reduction.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
@@ -128,7 +139,7 @@ Select additional checks by the changed contract:
 | Documentation only | Source and Markdown checks; run affected Rust examples/doctests |
 | Rust implementation or public API | Commands above; update contract tests and relevant rustdoc |
 | Mathematical algorithm | Independent expectation/property and relevant native comparisons, in addition to Rust checks |
-| Diagram-distance algorithm | Independent tiny matching oracle, pinned Topp and GUDHI comparisons under the [distance protocol](benches/distances/README.md) |
+| Diagram-distance algorithm | Independent tiny matching oracle, pinned Topp and GUDHI comparisons under the [distance protocol](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/distances/README.md) |
 | Python checks or controllers | Source and Markdown checks, all `test_*.py`; exercise the changed command on a small case |
 | Native adapters, builder, or benchmark protocol | Tool tests, standalone Rust formatting when affected, and the native smoke command below |
 | Performance | Comparable before/after measurements under the applicable native suite and reporting rules; keep unfavorable results |
@@ -140,13 +151,13 @@ generated outputs regardless of age, including forced additions. CI checks the
 same index policy. For
 mathematical or algorithm changes, update the [specification](docs/reference/mathematics.md), add an
 independent expected result or property, and run the relevant external comparisons
-in [tools/README.md](tools/README.md). Performance changes need the same fixtures,
+in the [tools guide](https://github.com/Aequiludium/cocycle-rs/blob/main/tools/README.md). Performance changes need the same fixtures,
 precision, and timing boundaries before and after; keep unfavorable results.
 Ordinary tests must not assert machine-dependent timing thresholds.
 
-Benchmark changes must follow the [reporting rules](benches/reporting.md) and the
-affected execution contract: [H0/H1 native](benches/protocol.md) or
-[Rips pipeline](benches/pipeline/README.md). Run the affected native smoke suite
+Benchmark changes must follow the [reporting rules](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/reporting.md) and the
+affected execution contract: [H0/H1 native](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/protocol.md) or
+[Rips pipeline](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/pipeline/README.md). Run the affected native smoke suite
 when changing workers, controllers or measurement semantics. GUDHI and Ripser comparisons use C++
 executables; Python TDA wrappers remain optional interface checks, outside native rankings. Tool
 changes also need `python3 -m unittest discover -s tools -p 'test_*.py'`.
@@ -174,9 +185,9 @@ the distance setup, with a fresh output directory:
 python3 tools/compare_distances.py --gudhi-python target/distance-oracle-venv/bin/python --output target/distance-correctness-full
 ```
 
-Record the tested commit and summary in the PR. CI's `--quick` distance check
-covers a smaller suite. Worker/instrumentation changes also need the small
-[distance resource smoke](benches/distances/README.md#check-correctness-and-the-harness),
+Record the tested commit and summary in the PR. The scheduled reference workflow's
+`--quick` distance check covers a smaller suite. Worker/instrumentation changes also need the small
+[distance resource smoke](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/distances/README.md#check-correctness-and-the-harness),
 including `--profile-rust` when changing generated timing hooks.
 
 Documentation-only changes need source/documentation checks and any affected examples;
@@ -195,12 +206,12 @@ Review focuses on correctness, public contracts, independent evidence, and wheth
 the change fits the library's scope. Discuss technical choices respectfully and
 make feedback specific and actionable.
 
-The repository policy is recorded in the [CI ruleset](.github/rulesets/main.json)
-and [review ruleset](.github/rulesets/review.json). These files must be applied
+The repository policy is recorded in the [CI ruleset](https://github.com/Aequiludium/cocycle-rs/blob/main/.github/rulesets/main.json)
+and [review ruleset](https://github.com/Aequiludium/cocycle-rs/blob/main/.github/rulesets/review.json). These files must be applied
 through GitHub's repository settings or API; committing them does not activate
 the rules. CI checks, an up-to-date branch, and protection against force pushes
 and deletion apply to everyone. Pull requests normally require one approval
-from another [code owner](.github/CODEOWNERS); new commits dismiss stale approvals,
+from another [code owner](https://github.com/Aequiludium/cocycle-rs/blob/main/.github/CODEOWNERS); new commits dismiss stale approvals,
 and review conversations must be resolved. Repository administrators may
 explicitly bypass the review rules on a pull request, but cannot bypass CI.
 
@@ -209,6 +220,12 @@ weekly; maintainers review these updates through the same pull request process.
 Keep the required check names in the CI ruleset aligned when renaming CI jobs.
 
 ## Documentation ownership
+
+The [version status](docs/README.md#version-and-capability-status) owns release,
+Unreleased and historical interpretation. The [architecture overview](docs/development/architecture.md#six-responsibilities-and-data-routes)
+owns current capability relationships. Keep research baselines and old PR states
+as dated evidence; link to these owners rather than maintaining competing current
+inventories or rewriting old measurements.
 
 The [documentation index](docs/README.md#organization-and-maintenance) defines
 where usage, reference, development, design, and research pages belong. It also
@@ -221,33 +238,83 @@ When adding or moving a document:
 
 1. Update the index, relative links, heading fragments, and literal paths in
    commands or tooling. Clearly label proposals and dated source observations.
+   Keep `docs/index.md` website navigation aligned with `docs/README.md`.
 2. Run `python3 tools/check_docs.py`. It recursively checks `docs/` and selected
    repository Markdown for inline/reference local targets, headings, and CJK
    text. It does not fetch external URLs or establish English prose quality.
    Run affected Rust examples using the commands above.
 3. Keep CI's guide doctest path aligned with the guide. If changing the checker,
    run `python3 -m unittest discover -s tools -p 'test_check_docs.py'`.
+   Research pages with runnable Rust API blocks, including
+   `docs/research/route-integration.md`, also belong in the fixed doctest list.
+   Python hand calculations on that page remain finite contract checks; Rust
+   doctests do not execute them or validate future algorithms.
 4. Do not stage logs, benchmark outputs, fixture collections or archives. Keep
    local runs under `target/` and publish selected evidence through CI artifacts
    or external storage; concise reports link that evidence.
 5. If changing directories or package inclusion, inspect
    `cargo package --locked --allow-dirty --list` and ensure nested docs remain in
    the package. Raw benchmark artifacts remain outside the crate payload.
+   After `cargo package --locked --allow-dirty`, run
+   `python3 tools/check_docs.py --root target/package/cocycle-0.1.1`, substituting
+   the manifest's actual package name/version. This checks the extracted package
+   without resolving missing files from the checkout. Use repository URLs for
+   excluded reports, tools and CI files; the checker does not fetch those URLs.
+
+The documentation website uses Sphinx, MyST Markdown, MathJax and Furo, following
+the same site tooling as [Topp](https://proffitteoy.github.io/Topp/). Existing
+Markdown remains the source for both GitHub and the website. From the repository
+root, use Python 3.12 or later and an isolated documentation environment:
+
+```sh
+python3 -m venv target/docs-venv
+# POSIX: source target/docs-venv/bin/activate
+# PowerShell: .\target\docs-venv\Scripts\Activate.ps1
+python -m pip install -r docs/requirements.txt
+python -m sphinx -E -a -W --keep-going -b html docs target/docs/html
+python tools/check_docs.py --html target/docs/html
+python -m http.server 8000 --directory target/docs/html
+```
+
+Open `http://localhost:8000/` to review navigation, tables and mathematical
+rendering. Documentation dependencies stay outside the Rust crate's runtime;
+build output stays under `target/`. The existing quality job checks the strict
+site build, rendered links and Rust doctests for the new quickstart and distance
+guide, so the website also participates in the existing required CI check.
+
+The `Documentation and Pages` workflow builds every PR with warnings as errors
+and uploads an HTML preview artifact. Only main pushes or manual runs on main
+can deploy to the `github-pages` environment. PR builds have read-only repository
+permissions; Pages and OIDC write permissions belong only to the deployment job.
+Before the first deployment, select **GitHub Actions** in
+**Settings > Pages > Build and deployment > Source** and permit main in the
+`github-pages` environment. The published address is
+`https://aequiludium.github.io/cocycle-rs/`. Workflow configuration or a local build
+alone does not establish a successful hosted deployment.
 
 Performance reports use stable topic-based paths; update the existing report on
 reruns and let Git retain its history. Each report binds to the measured commit
 and associated PR, with a full SHA, source fingerprint and protocol. Dates are
 execution metadata. The report commit and measured commit are distinct; uncommitted runs remain drafts. Do not
 rewrite its raw data after a refactor or treat old timing as a new measurement.
-The [reporting rules](benches/reporting.md) own evidence classification,
+The [reporting rules](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/reporting.md) own evidence classification,
 comparability, sampling and artifact retention; use the
-[report template](benches/report-template.md) for new experiments.
+[report template](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/report-template.md) for new experiments.
 
 ## Release procedure
 
 The crate is published as [cocycle](https://crates.io/crates/cocycle). Releases are
 explicit maintainer actions after a reviewed release PR and successful CI.
 GitHub CI verifies changes; it does not publish packages or select versions.
+
+Before a release, integrate the reviewed code candidate and a separate focused
+documentation consolidation. The README, changelog, index, roadmap, architecture
+and affected guides must describe the same source version, with implemented and
+future capabilities explicit. Run the fixed Markdown doctests, source/docs checks
+and packaged-document check on the final release source. Old baseline checks or
+successful code integration alone do not satisfy this documentation gate.
+Keep #26/#49 distance preparation and #56 adaptive H1 adoption conditions separate
+from documentation acceptance; this gate does not admit those experiments.
 
 ### Version and notes
 

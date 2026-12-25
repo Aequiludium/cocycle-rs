@@ -3,7 +3,7 @@
 //! Clearing marks H0 death edges; it never removes edges from clique topology.
 use crate::execution::WorkBudget;
 use crate::filtration::flag::{FlagAccess, SimplexEntry};
-use crate::persistence::{RawIntervals, union_find::UnionFind};
+use crate::persistence::{assembly::RawIntervals, union_find::UnionFind};
 use crate::{Error, Result};
 
 /// Position in the forward edge array, distinct from a simplex ID.

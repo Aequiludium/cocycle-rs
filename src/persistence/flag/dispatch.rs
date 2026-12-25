@@ -9,7 +9,7 @@ use crate::filtration::flag::{
     BitsetFlag, CliqueAccess, DenseFlag, FlagAccess, SimplexEntry, SparseFlag,
 };
 use crate::geometry::DissimilarityMatrixView;
-use crate::persistence::{RawIntervals, simplicial};
+use crate::persistence::{assembly::RawIntervals, simplicial};
 
 pub(in crate::persistence) fn compute_dense(
     input: DissimilarityMatrixView<'_>,

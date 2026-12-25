@@ -16,10 +16,10 @@ use crate::filtration::flag::{FlagAccess, SimplexEntry};
 use crate::filtration::rips::cone_radius;
 #[cfg(test)]
 use crate::geometry::DissimilarityView;
+use crate::persistence::assembly::RawIntervals;
 use crate::persistence::execution::WorkBudget;
 use crate::{Error, Result};
 
-use crate::persistence::RawIntervals;
 type Coboundary = BinaryHeap<Reverse<WorkingEntry>>;
 
 // Working rows carry canonical nonnegative finite values, stored as their exact

@@ -28,8 +28,8 @@ class AlgorithmChecksTests(unittest.TestCase):
                                 "rips_expansion"))
                             for command in tests))
         formatting = next(command for command in commands if command[0] == "rustfmt")
-        self.assertIn("src/filtration/flag/bitset.rs", formatting)
-        self.assertIn("src/execution/mod.rs", formatting)
+        self.assertIn(str(Path("src/filtration/flag/bitset.rs")), formatting)
+        self.assertIn(str(Path("src/execution/mod.rs")), formatting)
         self.assertTrue(any(command[0] == "rustdoc" and
                             "docs/development/persistence-reduction.md" in command
                             for command in commands))
