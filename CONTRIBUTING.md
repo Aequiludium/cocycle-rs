@@ -184,8 +184,8 @@ the distance setup, with a fresh output directory:
 python3 tools/compare_distances.py --gudhi-python target/distance-oracle-venv/bin/python --output target/distance-correctness-full
 ```
 
-Record the tested commit and summary in the PR. CI's `--quick` distance check
-covers a smaller suite. Worker/instrumentation changes also need the small
+Record the tested commit and summary in the PR. The scheduled reference workflow's
+`--quick` distance check covers a smaller suite. Worker/instrumentation changes also need the small
 [distance resource smoke](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/distances/README.md#check-correctness-and-the-harness),
 including `--profile-rust` when changing generated timing hooks.
 

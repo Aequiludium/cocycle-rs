@@ -313,7 +313,7 @@ python3 tools/reproduce_persistent_spectral_features.py --author-source target/p
 ```
 
 On Windows append `.exe` to the worker and set `$env:SPECTRAL_WORKER` to its
-absolute path. Without this variable the four real-worker tests skip; CI sets it.
+absolute path. Without this variable the four real-worker tests skip. The reference workflow sets it.
 The reproduction always builds its own library/worker and executes the two
 colocated Rust error/empty-source tests before using it.
 
