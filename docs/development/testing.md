@@ -20,6 +20,56 @@ commands; the required Ubuntu test job runs their examples and explicitly execut
 example's colocated tests in debug/release. The scheduled reference workflow runs the same full
 platform tests on macOS and Windows; MSRV also runs those example tests.
 
+## Feature plans and execution evidence
+
+The root [governance.json](https://github.com/Aequiludium/cocycle-rs/blob/main/governance.json) maps existing public-path,
+independent-oracle and resource tests to `persistence.correctness`. An optional
+Node caller can run `node tools/verify-feature.mjs persistence.correctness --plan`
+and then the same command without `--plan`, adding `--input fixture=repository-v1`.
+This tooling is outside the Rust runtime and introduces no crate dependency.
+
+`performance.integrated` additionally requires the existing pipeline protocol's
+own tests and `tools/verify_governance_performance.py`. That thin entry point uses
+a fresh output directory and the unchanged quick pipeline with 12 measured rounds.
+Linux, Rust/C++ toolchains and the pinned source setup from
+[native measurements](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/native/README.md) are required. Set
+`GOVERNANCE_GUDHI_SOURCE`, `GOVERNANCE_RIPSER_SOURCE` and, when necessary,
+`GOVERNANCE_BOOST_INCLUDE`; `PYTHON` can select an installed interpreter.
+
+Evidence under ignored `target/governance-verification` binds the actual integrated
+commit, index, inputs and environment. The original protocol records source/build
+hashes, public calling paths, preparation/conversion/construction/compute/export
+costs, diagram parity, exclusions, failures and workload-specific measurements.
+No optimized PR's earlier timing is inherited by a different integrated version.
+The quick bounded cases are validation evidence, not a universal speedup or a
+complexity theorem. Do not benchmark concurrently with other compilation or load.
+
+The adapter also records total controller wall time in `governance-run.json`,
+including build, fixture I/O, warmups, independent comparisons and artifact writes.
+This separate task cost is not a per-backend speed ranking. Worker comparisons
+retain the original protocol's declared cost exclusions; external validation
+cost is never silently assigned to a worker's compute bin.
+
+Missing setup (exit 78), dirty/changed source, skipped or zero-test commands and
+missing or incomplete property results leave the check incomplete; failed
+commands and failed property results are failed. On successful execution paths,
+checks expose per-property results from their test logs or reported artifact
+files, and assertions mirror those results rather than only the command exit
+code; non-success paths retain command-level incomplete or failed assertions.
+Caller reports and CI source URLs remain separate from independently verified
+execution provenance. Existing full CI and native mathematical comparison
+requirements still apply.
+
+Manifest version 1 requires every check to declare `propertyEvidence` with keys
+exactly matching its `properties`. Each value is one of `{"rustTests": ["rips"]}`
+(non-empty, unique Cargo test target names), `{"pythonUnittest": true}`, or
+`{"reported": true}`. Reported checks must write `GOVERNANCE_PROPERTY_RESULTS` as
+a JSON object keyed by property, with `status` equal to `passed`, `failed`, or
+`incomplete` and optional string `evidence`; missing or malformed results do not
+pass. External manifests without `propertyEvidence` are rejected rather than
+treated as passing; migrate them by mapping every declared property to the test
+target, unittest check, or reported artifact that actually evidences it.
+
 ## Test layers
 
 CI's quality job runs Rust doctests from the README, usage guides, contributor
