@@ -94,6 +94,10 @@ jobs:
       - run: cargo run --locked --example diagram_distances
       - run: cargo run --locked --example critical_sets
       - run: cargo run --locked --example homology_operators
+      - run: cargo run --locked --example sheaf_probe
+      - run: cargo run --locked --example filtration_feedback
+      - run: cargo test --locked --example sheaf_probe --example filtration_feedback
+      - run: cargo test --locked --release --example sheaf_probe --example filtration_feedback
       - run: cargo test --locked --example critical_sets
       - run: cargo test --locked --release --example critical_sets
 
@@ -110,6 +114,7 @@ jobs:
           toolchain: 1.91.0
       - run: cargo test --locked --all-features
       - run: cargo check --locked --all-targets --all-features
+      - run: cargo test --locked --example sheaf_probe --example filtration_feedback
       - run: cargo test --locked --example complex_construction
       - run: cargo test --locked --example critical_sets
 
@@ -137,9 +142,10 @@ jobs:
           package = metadata["packages"][0]
           print("{}/package/{}-{}/Cargo.toml".format(metadata["target_directory"], package["name"], package["version"]))')"
           python3 tools/check_docs.py --root "$(dirname "$package_manifest")"
-          for example in square diagram_analysis diagram_distances complex_construction critical_sets homology_operators; do
+          for example in square diagram_analysis diagram_distances complex_construction critical_sets homology_operators sheaf_probe filtration_feedback; do
             cargo run --locked --manifest-path "$package_manifest" --example "$example"
           done
           cargo test --locked --manifest-path "$package_manifest" --example complex_construction
           cargo test --locked --manifest-path "$package_manifest" --example critical_sets
+          cargo test --locked --manifest-path "$package_manifest" --example sheaf_probe --example filtration_feedback
           cargo run --locked --manifest-path "$package_manifest" --example hodge_laplacian > target/hodge-package.jsonl
