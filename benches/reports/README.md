@@ -16,6 +16,7 @@ actual measured commits, protocols, environment and evidence status. Follow the
 | [Persistent spectral workflow resources](spectral-feature-resources.md) | Repeated traced reproduction time and parent-process peak memory; no kernel ranking |
 | [Cocycle and homology-operator: feasible F2 projections](homology-operators.md) | Exact reference agreement, scoped Rust before/after and cross-library measurements, finite barcode readout and retained limits |
 | [Cocycle, GUDHI and Ripser: Rips comparison](rips-comparison.md) | Native C++ references, Rips correctness, selected workflow and H0/H1 timings, limitations and reproduction |
+| [Adaptive F2 H1 kernels](f2-h1-adaptive.md) | Historical matrix H1 gains and current graph/H2/H3 workflow no-go; complete source-bound repeats and retained regressions |
 | [Archived diagram-distance preparation candidates](distance-preparation.md) | Performance admission not passed; logical and scoped candidates withdrawn, adverse scalar/prepared results and missing adoption evidence retained |
 | [Cocycle, dense reproduction and Oineus: critical-set comparison](critical-sets.md) | Complete U1/Q8/Q64 cold/warm costs, Partial/full U, repository paths, current-main rejected gates and selected integration |
 | [Exact F2 H2 foundation](h2-foundation.md) | Phase-3 baseline, counter schema and H1-to-H2 continuation evidence |
