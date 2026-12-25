@@ -128,9 +128,9 @@ python3 tools/check_artifacts.py
 
 | Affected path | Current reference / integration entry |
 | --- | --- |
-| Hodge | `examples/hodge_laplacian.rs`, `tools/check_hodge.py --rust PATH --output PATH --iterative`; full pins/flags in `.github/workflows/hodge-reference.yml` |
-| Dirac | `tools/reference/dirac_cocycle.rs`, `tools/check_dirac.py --rust PATH --output PATH --pairs`; `.github/workflows/dirac-reference.yml` |
-| Main persistent Laplacian | `examples/persistent_laplacian.rs`, `tools/compare_persistent_laplacians.py --worker PATH --output PATH`; `.github/workflows/persistent-laplacian-reference.yml` |
+| Hodge | `examples/hodge_laplacian.rs`, `tools/check_hodge.py --rust PATH --output PATH --iterative`; full pins/flags in `.github/workflows/references.yml` (job `hodge-reference`) |
+| Dirac | `tools/reference/dirac_cocycle.rs`, `tools/check_dirac.py --rust PATH --output PATH --pairs`; `.github/workflows/references.yml` (job `dirac-reference`) |
+| Main persistent Laplacian | `examples/persistent_laplacian.rs`, `tools/compare_persistent_laplacians.py --worker PATH --output PATH`; `.github/workflows/references.yml` (job `persistent-laplacian-reference`) |
 | PH / construction | `tools/check_algorithm.py persistence-reduction` or `complex-construction`, plus required native comparisons |
 | Diagram analysis / matching | `tools/check_algorithm.py diagram-analysis` or `diagram-distances`, plus the declared independent reference protocol |
 | Exact operators | `tools/check_homology_operators.py` and existing operator/family tests; follow its actual CLI before running |
