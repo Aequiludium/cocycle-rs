@@ -12,6 +12,7 @@ const sorted = object => Object.fromEntries(Object.entries(object).sort(([a],[b]
 const isPlainObject = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const validPropertyStatuses = new Set(["passed","failed","incomplete"]);
 const SKIP_PATTERN = /(?:#|ℹ)\s*(?:skipped|todo|cancelled)\s+[1-9]\d*|# tests 0\b|ℹ tests 0\b|test result: ok\.\s+0 passed\b|test result: ok\.\s+\d+ passed;\s+0 failed;\s+[1-9]\d* ignored\b|Ran 0 tests\b|OK \(skipped=[1-9]/;
+const stripAnsi = text => text.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
 
 function validatePropertyEvidence(check) {
   const evidence = check.propertyEvidence;
@@ -60,8 +61,9 @@ function parseRustSuites(text) {
 }
 
 function evaluateLogProperty(text, spec) {
+  const clean = stripAnsi(text);
   if (Array.isArray(spec.rustTests)) {
-    const suites = parseRustSuites(text);
+    const suites = parseRustSuites(clean);
     const missing = spec.rustTests.filter(name => !suites.has(name));
     if (missing.length) return {status:"incomplete",evidence:`missing Rust test target(s): ${missing.join(", ")}`};
     const entries = spec.rustTests.map(name => [name,suites.get(name)]);
@@ -72,13 +74,13 @@ function evaluateLogProperty(text, spec) {
     return {status:"passed",evidence:detail};
   }
   if (spec.pythonUnittest === true) {
-    const ran = text.match(/^Ran (\d+) tests? in /m);
+    const ran = clean.match(/^Ran (\d+) tests? in /m);
     if (!ran) return {status:"incomplete",evidence:"missing Python unittest summary"};
     const count = Number(ran[1]);
     if (count === 0) return {status:"incomplete",evidence:"Ran 0 tests"};
-    if (/^FAILED\b/m.test(text)) return {status:"failed",evidence:`Ran ${count} tests; FAILED`};
-    if (/^OK \(skipped=[1-9]\d*\)/m.test(text)) return {status:"incomplete",evidence:`Ran ${count} tests; skipped tests`};
-    if (/^OK$/m.test(text)) return {status:"passed",evidence:`Ran ${count} tests; OK`};
+    if (/^FAILED\b/m.test(clean)) return {status:"failed",evidence:`Ran ${count} tests; FAILED`};
+    if (/^OK \(skipped=[1-9]\d*\)/m.test(clean)) return {status:"incomplete",evidence:`Ran ${count} tests; skipped tests`};
+    if (/^OK$/m.test(clean)) return {status:"passed",evidence:`Ran ${count} tests; OK`};
     return {status:"incomplete",evidence:"unittest summary not OK"};
   }
   return {status:"incomplete",evidence:"missing property result"};
@@ -211,8 +213,9 @@ export async function verifyProject(args = process.argv.slice(2), root = process
       } else {
         exitCode = result.code;
         const text = await readFile(log,"utf8");
+        const cleanText = stripAnsi(text);
         // Zero tests, explicit skips, neutral and missing environments do not discharge obligations.
-        const skipped = SKIP_PATTERN.test(text);
+        const skipped = SKIP_PATTERN.test(cleanText);
         if (exitCode === 78) {
           status = "incomplete";
           failureType = "environment";
@@ -228,7 +231,7 @@ export async function verifyProject(args = process.argv.slice(2), root = process
           const evaluated = check.properties.map(property =>
             check.propertyEvidence[property].reported === true
               ? {property,...evaluateReportedProperty(reported,property)}
-              : {property,...evaluateLogProperty(text,check.propertyEvidence[property])});
+              : {property,...evaluateLogProperty(cleanText,check.propertyEvidence[property])});
           if (evaluated.every(item => item.status === "passed")) status = "passed";
           else if (evaluated.some(item => item.status === "failed")) { status = "failed"; failureType = "product"; }
           else { status = "incomplete"; failureType = "not_run"; }

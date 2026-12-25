@@ -133,6 +133,39 @@ class VerifyFeatureTests(unittest.TestCase):
                     self.assertIn("rips:", check["assertions"][0].get("detail", ""))
                     self.assertIn("failed", logs["check.log"])
 
+    def test_rust_cargo_colored_output_parses_four_targets(self):
+        evidence = {
+            "persistence.output_semantics": {"rustTests": ["rips"]},
+            "persistence.independent_oracle": {"rustTests": ["rips_expansion", "prime_fields"]},
+            "persistence.resource_recovery": {"rustTests": ["rips_resources"]},
+        }
+        lines = [
+            "\x1b[1m\x1b[33mwarning\x1b[0m\x1b[1m: `package.homepage` is redundant\x1b[0m",
+            "\x1b[1m\x1b[92m     Running\x1b[0m tests/prime_fields.rs (target/debug/deps/prime_fields-abc)",
+            "\x1b[1m\x1b[92mtest result:\x1b[0m ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "\x1b[1m\x1b[92m     Running\x1b[0m tests/rips.rs (target/debug/deps/rips-abc)",
+            "\x1b[1m\x1b[92mtest result:\x1b[0m ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "\x1b[1m\x1b[92m     Running\x1b[0m tests/rips_expansion.rs (target/debug/deps/rips_expansion-abc)",
+            "\x1b[1m\x1b[92mtest result:\x1b[0m ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+            "\x1b[1m\x1b[92m     Running\x1b[0m tests/rips_resources.rs (target/debug/deps/rips_resources-abc)",
+            "\x1b[1m\x1b[92mtest result:\x1b[0m ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s",
+        ]
+        completed, artifact, logs = self.invoke(
+            self.check(log_command(lines), properties=tuple(evidence), evidence=evidence)
+        )
+        self.assertEqual(completed.returncode, 0)
+        self.assertEqual(artifact["status"], "passed")
+        check = artifact["report"]["execution"]["checks"][0]
+        self.assertEqual(check["status"], "passed")
+        self.assertEqual(
+            [item["status"] for item in check["assertions"]], ["passed"] * 3
+        )
+        self.assertEqual(
+            check["assertions"][1]["detail"],
+            "rips_expansion: 8 passed, 0 failed, 0 ignored; prime_fields: 7 passed, 0 failed, 0 ignored",
+        )
+        self.assertIn("\x1b[", logs["check.log"])
+
     def test_rust_ignored_output_is_incomplete_even_with_reported_pass(self):
         for summary in (
             "test result: ok. 3 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s",
@@ -170,6 +203,21 @@ class VerifyFeatureTests(unittest.TestCase):
                 check = artifact["report"]["execution"]["checks"][0]
                 self.assertEqual(check["status"], expected_status)
                 self.assertEqual(check["assertions"][0]["status"], expected_status)
+
+    def test_ansi_python_unittest_output_parses_after_stripping(self):
+        completed, artifact, logs = self.invoke(
+            self.check(
+                log_command(["\x1b[32mRan 2 tests in 0.01s\x1b[0m", "\x1b[32mOK\x1b[0m"]),
+                evidence={"p": {"pythonUnittest": True}},
+            )
+        )
+        self.assertEqual(completed.returncode, 0)
+        self.assertEqual(artifact["status"], "passed")
+        self.assertEqual(
+            artifact["report"]["execution"]["checks"][0]["assertions"][0]["status"],
+            "passed",
+        )
+        self.assertIn("\x1b[", logs["check.log"])
 
     def test_python_unittest_evidence_requires_passing_nonzero_tests(self):
         evidence = {"p": {"pythonUnittest": True}}
