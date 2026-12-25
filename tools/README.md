@@ -36,7 +36,7 @@ GUDHI k=1, eps=0 cKDTree checks. The latter reuses SciPy; it is not an independe
 library core. Reference stress exclusions retain overflow/underflow limits and
 are checked only against the high-precision expectation. There is no absolute
 tolerance that could hide tiny nonzero distances. The checker reports versions,
-fixture/source hashes and exclusions. CI pins NumPy 2.2.6, SciPy 1.15.3 and
+fixture/source hashes and exclusions. The reference workflow pins NumPy 2.2.6, SciPy 1.15.3 and
 GUDHI 3.12.0. Without `--references`, all standard-library checks still run.
 Missing requested dependencies or any mismatch fail the command.
 
@@ -61,7 +61,7 @@ endpoints and multiplicity are retained. The fixed-key filtration sup value is
 checked independently of source-local ID order. Missing routes, changed identities,
 wrong units/domains, altered conversions and scalar outputs fail the checker.
 
-The native diagram-distance CI job additionally passes `--topp PATH --topp-build
+The native diagram-distance reference job additionally passes `--topp PATH --topp-build
 PATH` to replay the six matching values with its freshly built pinned Topp
 worker in baseline mode. The checker requires the recorded binary SHA256 and
 revision before invocation and retains each worker output. This reuses the
