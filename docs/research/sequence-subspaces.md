@@ -144,7 +144,7 @@ iteration blocks, printed failures, fresh residuals and raw worker fixtures and
 stdout/stderr. Default tool tests skip these numerical checks when NumPy is
 unavailable; an explicitly invoked reproduction never silently skips NumPy.
 
-The `Controlled sequence subspace comparisons` CI job reruns the numerical
+The `Controlled sequence subspace comparisons` reference job reruns the numerical
 controls, Rust replay and GUDHI checks with NumPy 2.2.6 and GUDHI 3.12.0. It
 uploads the raw `subspace-reference-<sha>-<attempt>` artifact even on failure,
 with 14-day retention. CI uses the documented mathematical source pins without
@@ -182,7 +182,7 @@ The dense projector remains an independent oracle input, not a scalable positive
 solver or cross-track integration. All raw fixtures and worker stdout/stderr
 are retained beside the rewrite results.
 
-CI runs the prototype first, freezes its result bundle, and then admits the Rust
+The reference workflow runs the prototype first, freezes its result bundle, and then admits the Rust
 rewrite against that bundle. Local historical replay additionally uses the
 unchanged first-round artifact whose result SHA-256 is
 `c39fdafd51cda7a535f9fd6c1524eb2242855764c871852389214d96060bcbda`.
