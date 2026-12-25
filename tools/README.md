@@ -29,7 +29,7 @@ On Windows append `.exe` to the worker and use
 before the unit-test command. `--python PATH` selects the separate consumer
 interpreter, which needs only the five learning packages. Standard-library test
 discovery skips optional real-process cases without their packages/worker. The
-`External learning routes` CI job also runs the Rust worker's colocated error
+`External learning routes` reference job also runs the Rust worker's colocated error
 tests and uses a separate learning-only environment with GUDHI absent.
 
 The external runtime accepts only `records.jsonl` and `manifest.json`. The manifest
