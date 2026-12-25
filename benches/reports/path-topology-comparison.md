@@ -79,7 +79,7 @@ git checkout 84556cf532a77435af0ae1c6504c5567554fbefb
 python tools/benchmark_path_topology.py --output target/benchmarks/commit-84556cf532a7/path-topology/run-001 --samples 10
 ```
 
-The same [workflow](../../.github/workflows/path-topology.yml) can be dispatched with performance=true. A new machine/run produces new measurements; it does not reproduce the exact nanosecond samples by assertion. Preserve fresh output directories and the emitted identities.
+Dispatch the [benchmark workflow](../../.github/workflows/benchmark.yml) with `performance=true`. A new machine/run produces new measurements; it does not reproduce the exact nanosecond samples by assertion. Preserve fresh output directories and the emitted identities.
 
 ## Independent real verification
 
