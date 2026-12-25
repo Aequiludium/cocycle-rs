@@ -85,8 +85,8 @@ dataset names, and no single threshold is claimed optimal on every machine.
 All m counts above use the internal retained scale, not the original matrix's
 nominal completeness. Cutoff and coverage remain separate. Changing this policy
 requires correctness checks and comparable before/after measurements under the
-[native protocol](../../benches/protocol.md) and
-[reporting rules](../../benches/reporting.md), including unfavorable workloads.
+[native protocol](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/protocol.md) and
+[reporting rules](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/reporting.md), including unfavorable workloads.
 
 Both F2 H1 engines use [flag/edges.rs](../../src/persistence/flag/edges.rs) for
 forward H0 classification and typed edge/column positions. Engine-specific heaps
