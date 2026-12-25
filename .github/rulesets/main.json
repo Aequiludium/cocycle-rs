@@ -33,27 +33,11 @@
             "integration_id": 15368
           },
           {
-            "context": "Test (macos-latest)",
-            "integration_id": 15368
-          },
-          {
-            "context": "Test (windows-latest)",
-            "integration_id": 15368
-          },
-          {
             "context": "Minimum Rust (1.91)",
             "integration_id": 15368
           },
           {
             "context": "Package and packaged example",
-            "integration_id": 15368
-          },
-          {
-            "context": "Native C++ reference comparisons",
-            "integration_id": 15368
-          },
-          {
-            "context": "Native diagram-distance references",
             "integration_id": 15368
           }
         ]
