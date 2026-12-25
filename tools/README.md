@@ -30,7 +30,7 @@ remain explicit; these controls are numerical diagnosis, not native timing.
 The [bounded split-spectral Rust parity tool](../docs/research/split-spectral-rust.md)
 compares `examples/split_spectra.rs` with the hash-pinned first-round #145
 transcription. It supports immutable historical inputs with `--frozen` and a
-freshly frozen platform replay. The `Split-spectral Rust parity` CI job retains
+freshly frozen platform replay. The `Split-spectral Rust parity` reference job retains
 both ordinary results and expected basic-solver failures; it does not use the
 Python SVD correction as a Rust basic-solver expectation.
 

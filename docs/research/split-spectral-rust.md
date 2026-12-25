@@ -87,7 +87,7 @@ Public contract tests cover ownership, shapes, nonfinite values, negative or
 incomplete domains, kernel normalization, zero-count validation and resource
 recovery. Private tests independently check a hand-derived generalized
 two-by-two characteristic polynomial and cancellation during preparation and
-iteration. The CI job pins the first-round source in a separate checkout and
+iteration. The reference workflow pins the first-round source in a separate checkout and
 uploads raw results for 14 days. Inspect its actual head and outcome; configured
 checks are not completed verification. Rust parity does not close the separate
 optimization round or resolve the original missing-Boost PETLS author build.
