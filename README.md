@@ -165,8 +165,8 @@ See the [architecture](docs/development/architecture.md#six-responsibilities-and
 [interface guide](docs/guides/interface-contracts.md). Standard real Hodge,
 Dirac and bounded persistent Laplacian operators are available in this source
 checkout. General weighted models, certified global partial spectra, scalable
-persistent spectra, optimal F₂ projections, non-diagram similarity and production
-learning integration remain future contracts. The
+persistent spectra, optimal F₂ projections, further non-diagram comparisons and
+production learning integration remain future contracts. The
 [route report](docs/research/route-integration.md) retains the earlier handoff.
 
 Work and memory depend on the input and reduction fill-in. Rips comparisons

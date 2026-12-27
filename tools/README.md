@@ -31,10 +31,11 @@ python tools/check_hausdorff.py target/hausdorff.jsonl --references
 The checker requires all 90 pair records (five hand cases, 80 seeded ordinary
 cases, five numerical stress cases) and the identified sample matrix. Exact
 rational squared distances and 120-digit Decimal roots supply independent
-expectations. The ordinary cases also require SciPy directed Hausdorff and
-GUDHI k=1, eps=0 cKDTree checks. The latter reuses SciPy; it is not an independent
-library core. Reference stress exclusions retain overflow/underflow limits and
-are checked only against the high-precision expectation. There is no absolute
+expectations. All 85 non-stress cases, including the five hand cases, also require
+SciPy directed Hausdorff and GUDHI k=1, eps=0 cKDTree checks. The latter reuses
+SciPy; it is not an independent library core. The five stress cases are excluded
+from those external checks and are checked only against the high-precision
+expectation, retaining explicit overflow/underflow limits. There is no absolute
 tolerance that could hide tiny nonzero distances. The checker reports versions,
 fixture/source hashes and exclusions. The reference workflow pins NumPy 2.2.6, SciPy 1.15.3 and
 GUDHI 3.12.0. Without `--references`, all standard-library checks still run.
