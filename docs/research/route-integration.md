@@ -200,8 +200,9 @@ performance gates are untouched.
 
 Use #69's existing finite same-owner stages and identity inclusions as the
 available input, together with #73's spectral conventions. A list of ordinary
-stage spectra does not implement the pair's persistent spectrum. #109's future
-reader needs both stage identities and the actual persistent operator definition.
+stage spectra does not implement the pair's persistent spectrum. The bounded
+`PersistentLaplacian`/`LaplacianSpectrum` reader consumes both stage identities
+and the actual persistent operator definition.
 
 The selected first mathematical contract is the real, ordinary nonaugmented
 persistent Laplacian for a weighted simplicial inclusion, following Mémoli,
@@ -280,12 +281,13 @@ maps must fail rather than silently compare equal shapes. The same-source
 integer inclusion can be reduced to F2, but a real spectral nullity concerns
 real homology; torsion may make a prime-field PH result different.
 
-Stage B remains unimplemented. Its future acceptance runs the restricted-domain
-construction on an actual producer, compares persistent zero multiplicity to an
-independent real boundary-rank/image calculation, checks the same-stage limit
-and eigenpair errors, and records source extraction/subspace/solver costs.
-The example above fixes a first nontrivial pair without reimplementing that
-producer or blocking the existing-code #94 exit.
+The bounded real restricted-domain producer and `LaplacianSpectrum` reader now
+implement this handoff. Their tests and the optional spectral-feature
+reproduction compare the constructed operators and spectra against independent
+rational/nullspace and restricted-boundary controls, including the same-stage
+Hodge limit, singular blocks, eigenpair residuals and source extraction/subspace
+costs. The hand example above remains a contract check; scalable sparse persistent
+spectra and arbitrary weighted Grams remain outside this bounded dense route.
 
 ## F2 class and transport handoff: #90
 
@@ -443,9 +445,10 @@ The executable diagram route validates current behavior only.
 The two planned routes are topology-to-external-tool and
 filtration-stage-to-external-tool. Neither requires PH, a diagram or distance.
 #84's [analysis/learning report](analysis-learning.md) supplies the existing
-descriptor and export boundaries; #111 owns future feature/external-call
-implementation. This stage fixes exchange information, without deploying a
-trainer, binding or new feature algorithm.
+descriptor and export boundaries. The bounded #111 reproduction now supplies
+actual Rust two-scale persistent spectra, exported feature/mask arrays and a
+separate scikit-learn consumer; a general external trainer, binding or new
+feature algorithm remains outside that file-exchange route.
 
 | Information | Direct topology route | Stage route / integrity check |
 | --- | --- | --- |
@@ -522,11 +525,12 @@ allocate or copy explicitly. Process setup, serialization, external execution
 and output validation are distinct cost/error boundaries. No Rust mathematical
 core dependency on an ML runtime is introduced.
 
-Stage B remains unimplemented until #111 supplies a selected real exporter and
-external call. Then both routes must actually execute, check complete input/output
-key joins and failure propagation, record fixed tool/runtime/input identities,
-and distinguish export success from external execution and training quality.
-This local roundtrip is interface evidence, not either running route.
+The optional bounded #111 reproduction now executes the selected Rust export and
+a separate scikit-learn consumer, with independent matrix/spectrum checks,
+complete sample/pair/column identity joins, retained failure records and fixed
+source/dependency/input identities. Export success remains distinct from external
+execution and training quality; the local JSON roundtrip above is interface
+evidence, not a general trainer or binding claim.
 
 ## Optional feedback and invalidation decision: #93
 
@@ -616,10 +620,10 @@ learning feedback loop or production gradient API.
 | --- | --- | --- |
 | #87 | Closed fixed-main baseline, reused inputs/expectations and consumer/cost boundaries | Each migration's own review; not a future algorithm prerequisite. |
 | #88 | Signed source/basis/Gram/Dirac contract; exact triangle/edge expectations | Real #73/#74 producers and #109 reader; action/result/error/cost checks. |
-| #89 | Existing stage/inclusion doctest; persistent-pair definition and exact induced-Gram counterexample | Actual restricted-domain persistent spectrum; independent real persistent rank/nullity. |
+| #89 | Bounded real `PersistentLaplacian`/`LaplacianSpectrum` with actual same-source pairs, spectra, hand controls and independent restricted-boundary checks | Scalable sparse persistent spectra and arbitrary weighted Grams. |
 | #90 | Three-degree F2/maps/cost/query contract; exhaustive declared-matrix legality and fill witness | Actual #75 class/query and transport workflows; legal versus optimal evidence. |
 | #91 | Existing diagram comparison/scalar-consumer doctest and direct-object comparability table | #110's selected non-diagram data/result comparison and relevant analysis. |
-| #92 | Ordered topology/stage/feature exchange contract and local JSON roundtrip | #111 real export plus external call on both routes, with complete key joins. |
+| #92 | Ordered exchange contract; bounded #111 Rust spectral export and separate scikit-learn consumer with complete key joins | General external trainer/binding, graph/stage routes and production integration. |
 | #93 | Invalidation/ownership contract; actual PH tie fixture and exact slope counterexample; defer automatic feedback | Optional justified model/loss and real experiment, or separately reviewed deferral. |
 | #94 | Fixed combined source disposition/cost audit; owned-stage/F3/witness/consumer regression and full local checks | Approved main integration and exact-head hosted/native acceptance; no release claim. |
 

@@ -38,9 +38,9 @@ The job uses Python 3.12 with NumPy 2.2.6, SciPy 1.15.3 and GUDHI 3.12.0.
 The `Persistent spectral feature reproduction` CI job additionally runs the
 focused numerical tests and complete pinned-author reproduction: 160 worked pair
 comparisons, independent SVD/exact ranks, GUDHI topology, the original feature
-loop, Rust descriptor workers and both group-held-out random-forest experiments.
-It also uses scikit-learn 1.7.2 and threadpoolctl 3.6.0. Full datasets and
-new-family generalization remain outside this reproduction.
+loop, the Rust persistent-spectral worker and both group-held-out random-forest
+experiments. It also uses scikit-learn 1.7.2 and threadpoolctl 3.6.0. Full datasets
+and new-family generalization remain outside this reproduction.
 
 The `Real persistent Laplacian reference comparisons` CI job requires
 `--components --gudhi --reference-python PATH` on a freshly built release worker.
@@ -347,8 +347,10 @@ The worker accepts four finite strictly increasing scales, ASCII IDs of at most
 128 characters, at most 256 supplied vertices/edges/triangles and 64 KiB input.
 Each dense buffer is capped at 4,096 f64 entries and each construction and solve
 has a separate 20-million-unit work limit. The controller caps each child at
-30 seconds; it retains output only after a complete successful export. Empty
-domains are computed empty spectra; missing/failed/partial blocks are errors.
+30 seconds; non-timeout requests and raw stdout/stderr are retained before
+validation, and timeouts retain their combined output in a timeout record. Empty
+domains are computed empty spectra; missing/failed/partial blocks are errors and
+never become feature rows.
 It checks basis-aligned matrices against the independent restricted-boundary
 nullspace oracle at absolute tolerance `1e-9`, then compares full spectra,
 feature values and masks. Per-scale ordinary Hodge spectra remain a baseline.
