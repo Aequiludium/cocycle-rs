@@ -1,5 +1,111 @@
 # Developer tools
 
+## Direct external learning acceptance (#92)
+
+The optional [external-learning controller](check_external_learning.py) runs two
+real routes: supplied graph to scikit-learn, and three inclusive filtration stages
+to scikit-learn. The [Rust exporter](reference/learning_handoff.rs) borrows existing
+`SimplicialComplex`/`SimplicialStage` APIs and signed boundaries. It neither calls
+PH nor builds a clique complex. No Cargo dependency or production API is added.
+This bounded application example consumes raw graph/coordinate inputs;
+[#111](https://github.com/Aequiludium/cocycle-rs/issues/111) retains ownership of
+persistent spectral features and their learning connection.
+
+Use Rust 1.91+ and Python 3.10+. The learning interpreter requires
+`numpy==2.2.6 scipy==1.15.3 scikit-learn==1.7.2 threadpoolctl==3.6.0 joblib==1.6.0`.
+Only the independent original-data oracle/controller requires `gudhi==3.12.0`.
+The following combined environment is convenient for the complete acceptance run:
+
+```sh
+python3 -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.7.2 threadpoolctl==3.6.0 joblib==1.6.0 gudhi==3.12.0
+cargo build --locked --release
+rustc --edition 2024 -D warnings -C opt-level=3 tools/reference/learning_handoff.rs --extern cocycle=target/release/libcocycle.rlib -L dependency=target/release/deps -o target/learning-handoff
+python3 tools/check_external_learning.py --worker target/learning-handoff --output target/external-learning-001
+COCYCLE_LEARNING_WORKER="$PWD/target/learning-handoff" python3 -m unittest discover -s tools -p 'test_check_external_learning.py'
+```
+
+On Windows append `.exe` to the worker and use
+`$env:COCYCLE_LEARNING_WORKER = (Resolve-Path target/learning-handoff.exe).Path`
+before the unit-test command. `--python PATH` selects the separate consumer
+interpreter, which needs only the five learning packages. Standard-library test
+discovery skips optional real-process cases without their packages/worker. The
+`External learning routes` reference job also runs the Rust worker's colocated error
+tests and uses a separate learning-only environment with GUDHI absent.
+
+The external runtime accepts only `records.jsonl` and `manifest.json`. The manifest
+contains sample IDs/order, source snapshots, a shared ascending vertex-ID universe,
+the stage grid, labels and split keys, without per-cell births or coordinate
+values. Each exported record declares its own ordered 0/1-cell bases, signed
+incidence boundary and supplied vertex coordinates. The consumer validates that
+record shape, incidence and identities, then encodes only its declared values.
+Original data remains in `fixture.json` for `validate_export` and GUDHI to
+independently check the source truth; the model process never opens that file or
+calls the oracle.
+For a standalone replay in the learning-only environment:
+
+```sh
+python3 tools/check_external_learning.py --consume target/external-learning-001/records.jsonl --manifest target/external-learning-001/manifest.json --result target/external-learning-001/replayed-predictions.json
+```
+
+This replaces the example's previous `--fixture` consumer argument with
+`--manifest`; it is a tooling-protocol change, not a Rust public API change.
+
+The fixed seed is 92. Thirty-two synthetic graphs use six nonconsecutive original
+vertex IDs and two supplied coordinate channels. Twenty-four sample IDs train
+and eight are held out; all selections of one sample stay together. Labels mean
+presence of edge `(10,35)`, so prediction is a deliberately simple execution
+check, not a generalization or TDL accuracy result. The coordinate nuisance
+values and other edges do not define the label. Vertex 90 is isolated and born
+at 1; stages `[-2,0,1]` include an empty stage and tied edge insertions.
+
+The UTF-8 JSONL exchange retains sample order, source snapshot, original ordered
+vertex/edge bases, signed integer incidence, explicit shapes (including `[0,2]`
+features and `[0,0]` incidence), feature meaning/units and selection coverage.
+This is an example protocol, not a public serializer. The model uses an explicit
+fixed vertex universe: six presence bits, twelve supplied coordinates, and
+fifteen upper-triangle adjacency entries. Missing vertices have zero coordinate
+slots with a separate presence mask. These give 33 columns for the graph and
+99 for the ordered three stages. Filtration values, labels, IDs, and snapshots
+are not numeric model inputs. Stage encoding does not require spectral or PH
+features, and introduces no new library feature algorithm.
+
+The external Python process fits `StandardScaler` on training samples only and
+`LogisticRegression(C=1, solver=lbfgs, max_iter=200)` with one numerical thread.
+Labels and returned predictions deliberately use different wire orders. Complete
+key joins reject missing, duplicate, or foreign samples/stages; source, feature
+row order, incidence signs, degree availability, shapes, nonfinite values and
+returned input hashes are checked. A complete basis permutation is legal when
+its coordinates and incidence follow it. Predictions and reported accuracy are
+checked again by scalar float64 forward replay and a held-out key join, with
+absolute tolerance `1e-12` for this bounded 33/99-column calculation. Independent
+training-only mean/variance checks exclude test-set normalization leakage.
+GUDHI checks the supplied topology and each sublevel set, without computing PH.
+
+The output directory must be new. `fixture.json`, `manifest.json`, `input.txt`, `records.jsonl`,
+`predictions.json` and `report.json` retain source/base SHA, dirty state, source
+and binary hashes, input/output hashes, package/toolchain versions, commands,
+counts, dimensions and results. Each process retains stdout, stderr, exit code,
+timeout and wall time. Windows additionally records absolute process peak
+working set (runtime, parsing and output included); other platforms report null.
+Fit/predict times are separate from process startup and export. A single serial
+smoke measurement is a cost snapshot, not a speedup or scaling comparison.
+Failures retain a failure report and logs, never a success marker; timeouts kill
+the direct child. Python import/setup failures and interrupted hosts can still
+prevent a complete report. This tool does not manage arbitrary process trees.
+The trusted Rust fixture worker additionally rejects input above 1 MiB or 128
+samples in total (besides 64 vertices, 2016 edges and 16 scales per sample).
+Oversized or invalid input can leave partial stdout, but a nonzero exit always
+rejects the export. The concrete stage carries its own source owner, and export
+returns an error for missing/nonfinite features or missing boundary coordinates.
+
+Scope is bounded to small unweighted undirected graphs with supplied coordinates
+and a shared ordered vertex universe/grid. It does not deliver a general tensor
+binding, TopoModelX integration, persistent-spectrum handoff, full-dataset
+training, automatic feedback, deployment, or a stability/generalization claim.
+CI, review, merge and release remain separate from local route acceptance.
+
+## Spectral validation tools
+
 The maintained resource snapshots for [persistent Laplacians](../benches/reports/persistent-laplacian-resources.md),
 [Dirac](../benches/reports/dirac-resources.md), [Hodge](../benches/reports/hodge-resources.md) and
 [spectral features](../benches/reports/spectral-feature-resources.md) record
@@ -142,6 +248,57 @@ No general speedup, sparse-scaling, production adoption or persistent guarantee
 follows from this experiment. Run source/document checks, the Python tool tests,
 standalone rustfmt/rustc tests and Rust MSRV checks for changes to this path.
 
+## Point-set Hausdorff reference checks
+
+Build actual Rust fixtures, then verify the exported coordinates and results:
+
+```sh
+cargo run --locked --release --example hausdorff -- --fixtures > target/hausdorff.jsonl
+python tools/check_hausdorff.py target/hausdorff.jsonl --references
+```
+
+The checker requires all 90 pair records (five hand cases, 80 seeded ordinary
+cases, five numerical stress cases) and the identified sample matrix. Exact
+rational squared distances and 120-digit Decimal roots supply independent
+expectations. All 85 non-stress cases, including the five hand cases, also require
+SciPy directed Hausdorff and GUDHI k=1, eps=0 cKDTree checks. The latter reuses
+SciPy; it is not an independent library core. The five stress cases are excluded
+from those external checks and are checked only against the high-precision
+expectation, retaining explicit overflow/underflow limits. There is no absolute
+tolerance that could hide tiny nonzero distances. The checker reports versions,
+fixture/source hashes and exclusions. The reference workflow pins NumPy 2.2.6, SciPy 1.15.3 and
+GUDHI 3.12.0. Without `--references`, all standard-library checks still run.
+Missing requested dependencies or any mismatch fail the command.
+
+`cargo run --locked --release --example hausdorff -- --measure` emits exploratory
+pair/matrix timings and retained numeric/ID byte counts. It excludes input
+generation and view validation, includes matrix ID copying/allocation, and does
+not claim comparative speedups. Record source fingerprints and dirty state;
+whole-process memory additionally includes input, runtime and executable costs.
+
+## Comparison-route replay
+
+```sh
+cargo run --locked --release --example comparison_routes > target/comparison-routes.jsonl
+python tools/check_comparison_routes.py target/comparison-routes.jsonl --references
+```
+
+Three required records preserve operand IDs, source snapshots, units and declared
+alignment. Independent rational Hausdorff and tiny matching enumeration check the
+sample matrix, six matching values, conversions and scalar consumers. GUDHI
+recomputes all four actual PH diagrams from the exported points/cells; essential
+endpoints and multiplicity are retained. The fixed-key filtration sup value is
+checked independently of source-local ID order. Missing routes, changed identities,
+wrong units/domains, altered conversions and scalar outputs fail the checker.
+
+The native diagram-distance reference job additionally passes `--topp PATH --topp-build
+PATH` to replay the six matching values with its freshly built pinned Topp
+worker in baseline mode. The checker requires the recorded binary SHA256 and
+revision before invocation and retains each worker output. This reuses the
+existing native build; it does not introduce another matcher or runtime dependency.
+Ripser cannot consume the supplied triangle filtration, so GUDHI and the existing
+separate Rips regression job retain their respective supported scopes.
+
 The existing Hodge checker also accepts `--path-convergence`: it records
 independent SciPy identity, inverse-diagonal and shifted-tridiagonal-inverse
 controls on the 1024-node path against its complete analytic spectrum, using the
@@ -161,9 +318,9 @@ The job uses Python 3.12 with NumPy 2.2.6, SciPy 1.15.3 and GUDHI 3.12.0.
 The `Persistent spectral feature reproduction` CI job additionally runs the
 focused numerical tests and complete pinned-author reproduction: 160 worked pair
 comparisons, independent SVD/exact ranks, GUDHI topology, the original feature
-loop, Rust descriptor workers and both group-held-out random-forest experiments.
-It also uses scikit-learn 1.7.2 and threadpoolctl 3.6.0. Full datasets and
-new-family generalization remain outside this reproduction.
+loop, the Rust persistent-spectral worker and both group-held-out random-forest
+experiments. It also uses scikit-learn 1.7.2 and threadpoolctl 3.6.0. Full datasets
+and new-family generalization remain outside this reproduction.
 
 The `Real persistent Laplacian reference comparisons` CI job requires
 `--components --gudhi --reference-python PATH` on a freshly built release worker.
@@ -408,10 +565,13 @@ implements ICML 2023's smallest-eigenvalue truncation, zero padding and flatteni
 on real, unweighted pair spectra. It retains sample/source identities, bases,
 scale pairs, numerical origin, full/partial coverage and a padding mask. Its tiny
 Python Schur oracle, independent nullspace/rational-rank checks and GUDHI cases
-are research tools; production Persistent Laplacian and result APIs remain
-separate work. The [Rust baseline worker](reference/persistent_spectral_baseline.rs)
-calls existing Betti/lifetime descriptors; external scikit-learn training stays
-outside the crate. No dependency is added to Cargo.
+are research tools. The [Rust worker](reference/persistent_spectral_baseline.rs)
+now consumes owned `cocycle::persistent_laplacian::PersistentLaplacian` and
+`LaplacianSpectrum` results, exports the actual two-scale spectra and computes
+the 160-column truncation/padding and validity mask in Rust. Its original mode
+still calls existing Betti/lifetime descriptors. A separate scikit-learn process
+fits and predicts from the exported arrays, without source filtrations or oracle
+access. No dependency is added to Cargo and no general feature API is introduced.
 
 Use Python 3.10+ and an optional environment with the tested versions
 `numpy==2.2.6 scipy==1.15.3 gudhi==3.12.0 scikit-learn==1.7.2 threadpoolctl==3.6.0`.
@@ -420,15 +580,22 @@ as `target/persistent-spectral-reference/perslap.py` (create that directory firs
 The command checks its Git blob before executing only the original matrix-level
 functions with explicit boundary/prefix adapters, plus the unchanged feature
 loop with trace callbacks. It does not run the author's image constructor or
-full MNIST pipeline. Rust 1.91+ is needed for the existing-descriptor worker.
+full MNIST pipeline. Rust 1.91+ is needed for the descriptor/spectral worker.
 The small vertex-cubical fixture checks matrix conventions; the complete cubical
 image-processing pipeline and the paper's MNIST/MoleculeNet experiments have
 not been reproduced here.
 
 ```sh
-python3 -m unittest discover -s tools -p 'test_reproduce_persistent_spectral_features.py'
+cargo build --locked --lib
+rustc --edition 2024 -D warnings tools/reference/persistent_spectral_baseline.rs --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps -o target/spectral-worker
+SPECTRAL_WORKER="$PWD/target/spectral-worker" python3 -m unittest discover -s tools -p 'test_reproduce_persistent_spectral_features.py'
 python3 tools/reproduce_persistent_spectral_features.py --author-source target/persistent-spectral-reference/perslap.py --output target/persistent-spectral-run-001
 ```
+
+On Windows append `.exe` to the worker and set `$env:SPECTRAL_WORKER` to its
+absolute path. Without this variable the four real-worker tests skip. The reference workflow sets it.
+The reproduction always builds its own library/worker and executes the two
+colocated Rust error/empty-source tests before using it.
 
 The default inclusive grid is `[0, 1/3, 2/3, 1]`, with degrees zero and one and
 eight retained eigenvalues per pair. Columns follow
@@ -438,7 +605,7 @@ only a known exhausted domain is padded. The separate mask distinguishes actual
 zero eigenvalues from padding. This uniform grid is an explicit convention:
 the pinned author's four-point loop uses `[0, 0.25, 0.5, 1]`.
 
-Outputs include 160-column spectral features, padding masks, raw spectra and
+Outputs include 160-column Rust spectral features, padding masks, raw spectra and
 matrices, column definitions, group-held-out predictions, dependency/source
 identities and file hashes. The output directory must be new. Tree controls add
 BFS distance, grounded-solve effective resistance and degree-zero/one ablations.
@@ -452,13 +619,61 @@ callbacks, with its sampling and aggregate failure retained separately.
 Hash-verified `SOURCE_SNAPSHOT.json` also supports offline review-bundle replay
 without a Git checkout. See the [paper](https://proceedings.mlr.press/v202/davies23c.html)
 and [Issue #111](https://github.com/Aequiludium/cocycle-rs/issues/111) for scope.
+The `rust-spectral/` records retain every worker request/output, inclusive pair
+indices, complete K/L bases, K births, full matrices, raw signed eigenvalues,
+residuals and the producer's suggested threshold. Source IDs are application
+identities for the complete supplied complexes, not cross-source certificates.
+The worker accepts four finite strictly increasing scales, ASCII IDs of at most
+128 characters, at most 256 supplied vertices/edges/triangles and 64 KiB input.
+Each dense buffer is capped at 4,096 f64 entries and each construction and solve
+has a separate 20-million-unit work limit. The controller caps each child at
+30 seconds; non-timeout requests and raw stdout/stderr are retained before
+validation, and timeouts retain their combined output in a timeout record. Empty
+domains are computed empty spectra; worker missing, failed or partial responses are
+errors and never become feature rows. Smallest-prefix partial blocks declared with
+`coverage == "smallest"` remain supported by the vectorizer.
+It checks basis-aligned matrices against the independent restricted-boundary
+nullspace oracle at absolute tolerance `1e-9`, then compares full spectra,
+feature values and masks. Per-scale ordinary Hodge spectra remain a baseline.
+
+`model-input.npz` contains feature arrays, sample IDs, group IDs, labels and
+explicit train/test row indices. `feature_schema.json` retains sample/source IDs,
+bases, units, pair/column order and origin. `model-output.json` binds predictions
+to test sample IDs and the input SHA-256. Re-run only the external consumer with:
+
+```sh
+python3 tools/reproduce_persistent_spectral_features.py --fit-exported target/persistent-spectral-run-001/model-input.npz target/model-replay.json
+```
+
+The consumer requires finite owned matrices, unique sample IDs, exhaustive
+disjoint row partitions and disjoint groups. Before loading any array it caps
+the checked archive snapshot at 4 MiB, members at 23, each uncompressed member
+at 2 MiB and their uncompressed sum at 16 MiB. Members use stored/DEFLATE ZIP
+compression and must be uniquely named flat NPY v1/v2 arrays with headers of at
+most 4,096 bytes. Header checks
+reject unsupported/object/structured dtypes, excessive shapes and disagreement
+between shape/dtype byte counts and the member's payload size. Numeric items
+use at most eight bytes; Unicode IDs/branch names use at most 128 characters
+per item. The same checked bytes are loaded and hashed, with no path reopening.
+These are input-array budgets, not a bound on NumPy/scikit-learn process memory.
+Samples remain capped at 256, branches at 16 and columns per branch at 512.
+Model failure/timeout or
+an invalid prediction/identity readback fails the controller. Process wall time,
+model CPU and Windows peak working set (including process baseline) are retained;
+peak working set is null on other platforms. Parent CPU excludes children and
+tracemalloc excludes native allocations, so neither is a process-tree quota.
+Rust child times include startup, computation and serialization. There is no
+performance comparison or speedup claim.
+
 Default standard-library tool tests skip the optional numerical checks if their
 packages are absent; the reproduction command requires them and fails visibly.
 
 The fixed seed is `20261012`. Each experiment has 64 matched pairs and splits
 by whole pair groups into 96 training and 32 test rows. The forest uses 100
-estimators, maximum depth four and `n_jobs=1`; IDs, labels and masks are not model
-inputs. The tree labels are defined by early-vertex distance, so shortest path
+estimators, maximum depth four and `n_jobs=1`; sample identities and labels are
+excluded from feature columns. Values-only, values-plus-mask, mask-only and
+domain-size-only branches use the same split. A Python-oracle feature control
+also uses that split. The tree labels are defined by early-vertex distance, so shortest path
 and effective resistance supply the same separating information as the
 degree-zero persistent spectrum. In the disk control, the one-face and
 three-face fillings give degree-one spectra `{3,3,3}` and `{1,3,3}`, while
@@ -474,17 +689,24 @@ Representation limits of this reproduction remain explicit:
   discards the remaining spectrum, including all positive values if the nullity
   reaches the retained length.
 - Fixed feature width does not make different complex sizes equivalent.
-  Domain sizes, coverage and bases are exported, but the model does not consume
-  them. Neither the spectra nor their traces are automatically size-normalized.
+  Domain sizes, coverage and bases are exported; only the separately named
+  domain-size control consumes sizes. Neither spectra nor their traces are
+  automatically size-normalized.
 - The mask separates padding from computed entries after numerical thresholding.
   It does not distinguish exact zero eigenvalues from small values mapped to zero
   by `zero_tolerance`. Raw floating-point spectra and the threshold are retained;
   exact-rank checks certify nullity only for the worked oracle cases.
-- Only value features enter the current forests. Values-only, values-plus-mask,
-  mask-only and domain-size controls on the same grouped splits remain future
-  ablations, especially for varying complex sizes. No robustness guarantee under
+- Values-only, values-plus-mask, mask-only and domain-size controls run on the
+  same grouped splits, including varying complex sizes. No robustness guarantee under
   filtration perturbations has been established; threshold crossings, changes in
   sampled stages, domain dimension and retained coverage require separate checks.
+
+The adoption decision is to keep this bounded file-exchange route as a maintained
+tool/CI consumer of the existing Rust results. It closes the real-feature/model
+integration gap without a new public API or a training runtime in the crate.
+General datasets, cubical Rust spectra, sparse scalability, weighted products,
+general chain maps and a stable PLD/PLI representation remain deferred. CI,
+independent review, merge and release remain separate delivery states.
 
 For subsequent representation work, see Jung, Kang and Park,
 [Stable Vectorization of Persistent Laplacians via Spectral Descriptors](https://arxiv.org/abs/2512.05463v2)
