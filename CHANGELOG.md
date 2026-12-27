@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add explicitly selected `PersistentLaplacian::compute_non_branching` and
+  `compute_up_non_branching` for pair-local signed unit outside rows with at
+  most two nonzeros. Use the verified corrected weak reduction and induced
+  kernel metric; preserve owned pair metadata and execution controls. This
+  bounded dense baseline checks incidence/transform/kernel storage under the
+  supplied cap, rejects ineligible pairs and never selects a Schur fallback.
+
 - Add executable direct-comparison routes: identified point sets, actual Rips
   results and aligned finite simplex filtrations, with explicit unit/source
   declarations, independent PH/matching replay and scalar-consumer checks.
