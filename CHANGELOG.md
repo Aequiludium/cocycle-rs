@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add a bounded optional supplied-graph/stage exporter and separate scikit-learn
+  route checks with complete sample/stage joins, independent signed-incidence and
+  GUDHI source checks, retained provenance and an isolated learning-only reference
+  job. The external consumer protocol uses `--manifest` instead of `--fixture`.
+
 - Add bounded, runnable graph-sheaf and application-owned filtration-feedback
   investigations, independent hand/GUDHI checks, and an F2 stage-transport
   regression against separate ordinary persistence. These examples add no
