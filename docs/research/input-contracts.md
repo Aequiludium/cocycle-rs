@@ -553,14 +553,19 @@ python3 tools/check_research_routes.py --sheaf target/release/examples/sheaf_pro
   --output target/research-routes-001
 ```
 
-Use `.exe` worker suffixes on Windows and a fresh output directory. GUDHI checks
-the ordinary constant specialization and feedback PH; explicit hand matrices
-and spectra check nonconstant restrictions. Raw process outputs, binary/source
-hashes and process durations are retained; durations include startup and are
-not a speedup study. General real restrictions, higher cells and nonstandard
-Grams are not delivered. The other candidates remain deferred for the specific
-model gaps in the table. This completes the candidate investigation/decision,
-not every candidate's implementation. As a separate hand counterexample, maps `C2->C1->C0` all equal
+Use `.exe` worker suffixes on Windows and a fresh output directory; an existing
+path fails with an explicit fresh-directory error. GUDHI checks only the feedback
+H0 persistence and the constant-specialization two-vertex/edge ordinary Betti
+control; it does not check sheaf restrictions or nonconstant sheaf matrices.
+Explicit hand matrices and spectra check all sheaf fixtures. Raw process outputs
+(including timeout or start-failure records), binary/source hashes and process
+durations are retained; durations include startup and are not a speedup study.
+The hosted `operator-reference` reference job pins GUDHI 3.11.0; each local
+summary records the actual `gudhi.__version__`. General real restrictions,
+higher cells and nonstandard Grams are not delivered. The other candidates remain
+deferred for the specific model gaps in the table. This completes the candidate
+investigation/decision, not every candidate's implementation. As a separate
+hand counterexample, maps `C2->C1->C0` all equal
 to [1] and zero outside satisfy `d^3=0` but `d^2:C2->C0=[1]`; feeding them to
 `FilteredComplex` would violate its contract rather than extend it.
 

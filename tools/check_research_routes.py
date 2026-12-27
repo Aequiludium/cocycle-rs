@@ -94,14 +94,56 @@ def check_feedback(records, gudhi=None):
             "gudhi": gudhi.__version__ if gudhi is not None else "NotRun"}
 
 
+def _text(value):
+    if value is None:
+        return ""
+    if isinstance(value, bytes):
+        return value.decode("utf-8", errors="replace")
+    return value
+
+
+def _worker_sha256(worker):
+    try:
+        return hashlib.sha256(worker.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def prepare_output(output):
+    try:
+        output.mkdir(parents=True, exist_ok=False)
+    except FileExistsError as error:
+        raise ValueError(
+            f"output directory already exists: {output}; choose a fresh output directory"
+        ) from error
+
+
 def run(worker, output):
+    command = [str(worker.resolve())]
     started = time.perf_counter_ns()
-    result = subprocess.run([str(worker.resolve())], capture_output=True, text=True,
-                            check=False, timeout=30)
-    record = {"command": [str(worker.resolve())], "exit_code": result.returncode,
+    worker_sha256 = _worker_sha256(worker)
+    try:
+        result = subprocess.run(command, capture_output=True, text=True,
+                                check=False, timeout=30)
+    except subprocess.TimeoutExpired as error:
+        record = {"command": command, "exit_code": None,
+                  "stdout": _text(error.stdout), "stderr": _text(error.stderr),
+                  "error": "timeout",
+                  "process_elapsed_ns": time.perf_counter_ns()-started,
+                  "worker_sha256": worker_sha256}
+        output.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        raise ValueError(f"worker timed out after 30 seconds: {worker.name}") from error
+    except OSError as error:
+        record = {"command": command, "exit_code": None, "stdout": "",
+                  "stderr": f"{type(error).__name__}: {error}", "error": "start_failure",
+                  "process_elapsed_ns": time.perf_counter_ns()-started,
+                  "worker_sha256": worker_sha256}
+        output.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        raise ValueError(f"worker failed to start: {worker.name}: {error}") from error
+    record = {"command": command, "exit_code": result.returncode,
               "stdout": result.stdout, "stderr": result.stderr,
               "process_elapsed_ns": time.perf_counter_ns()-started,
-              "worker_sha256": hashlib.sha256(worker.read_bytes()).hexdigest()}
+              "worker_sha256": worker_sha256}
     output.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     if result.returncode:
         raise ValueError(f"worker failed: {worker.name}")
@@ -115,7 +157,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--gudhi", action="store_true")
     args = parser.parse_args()
-    args.output.mkdir(parents=True, exist_ok=False)
+    prepare_output(args.output)
     root = Path(__file__).resolve().parents[1]
     source = hashlib.sha256()
     paths = list((root/"src").rglob("*.rs")) + [Path(__file__),

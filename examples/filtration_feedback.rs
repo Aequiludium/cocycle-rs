@@ -22,8 +22,7 @@ fn compute(theta: f64) -> Result<PersistenceDiagram> {
         .persistence()
         .max_homology_dimension(0)
         .compute()?
-        .diagram()
-        .clone())
+        .into_diagram())
 }
 
 fn loss(theta: f64) -> Result<f64> {

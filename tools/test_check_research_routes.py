@@ -1,5 +1,9 @@
 """Failure controls for bounded research output acceptance."""
+import json
+from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 
 import check_research_routes as checks
 
@@ -36,6 +40,45 @@ class ResearchRouteTests(unittest.TestCase):
             checks.check_sheaf([])
         with self.assertRaises(ValueError):
             checks.check_sheaf([{"name": "nonconstant"}]*6)
+
+    def test_worker_timeout_retains_a_failure_record(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            worker = Path(temporary) / "worker"
+            worker.write_bytes(b"binary")
+            output = Path(temporary) / "worker.json"
+            timeout = checks.subprocess.TimeoutExpired(
+                [str(worker)], 30, output="partial output", stderr="slow worker")
+            with mock.patch.object(checks.subprocess, "run", side_effect=timeout):
+                with self.assertRaisesRegex(ValueError, "timed out after 30 seconds"):
+                    checks.run(worker, output)
+            record = json.loads(output.read_text(encoding="utf-8"))
+            self.assertIsNone(record["exit_code"])
+            self.assertEqual(record["error"], "timeout")
+            self.assertEqual(record["stdout"], "partial output")
+            self.assertEqual(record["stderr"], "slow worker")
+            self.assertIsNotNone(record["process_elapsed_ns"])
+            self.assertEqual(len(record["worker_sha256"]), 64)
+
+    def test_worker_start_failure_retains_a_failure_record(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            worker = Path(temporary) / "missing-worker"
+            output = Path(temporary) / "worker.json"
+            with mock.patch.object(checks.subprocess, "run",
+                                   side_effect=FileNotFoundError("missing executable")):
+                with self.assertRaisesRegex(ValueError, "failed to start"):
+                    checks.run(worker, output)
+            record = json.loads(output.read_text(encoding="utf-8"))
+            self.assertIsNone(record["exit_code"])
+            self.assertEqual(record["error"], "start_failure")
+            self.assertIn("FileNotFoundError", record["stderr"])
+            self.assertIsNone(record["worker_sha256"])
+
+    def test_existing_output_directory_reports_a_fresh_directory_error(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / "existing"
+            output.mkdir()
+            with self.assertRaisesRegex(ValueError, "choose a fresh output directory"):
+                checks.prepare_output(output)
 
 
 if __name__ == "__main__":
