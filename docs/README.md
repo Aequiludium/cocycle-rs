@@ -50,6 +50,10 @@ do not waive its retained direct-graph and H2/H3 performance regressions.
 - [Direct point-set comparison](guides/interface-contracts.md#compare-point-sets-and-retain-sample-identities):
   Unreleased Euclidean Hausdorff distances and sample matrices with ordered IDs.
 
+- [Directed path sources](guides/path-topology.md): ordered edges, bounded
+  returning paths, explicit endpoint closure and ambient boundary conventions
+  (Unreleased).
+
 - [F2 homology operators](guides/homology-operators.md): owned chain windows,
   selected class costs, controlled finite transport, historical simplex features
   and bounded exact integer class/filling/volume minima.
