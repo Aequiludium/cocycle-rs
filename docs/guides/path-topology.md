@@ -39,7 +39,7 @@ Allowed paths need not form a chain space: their boundary may leave the allowed
 set. These sources do not implement the integer `FilteredComplex` contract.
 Computing H_d requires field-specific Omega spaces through d+1; a graph cutoff
 must not silently certify absent higher spaces. See the
-[mathematical contract](../reference/mathematics.md#25-directed-allowed-path-sources).
+[mathematical contract](../reference/mathematics.md#26-directed-allowed-path-sources).
 
 ## Exact static homology
 

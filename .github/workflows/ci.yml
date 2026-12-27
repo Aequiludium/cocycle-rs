@@ -30,7 +30,7 @@ jobs:
         with:
           toolchain: stable
           components: rustfmt, clippy
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: python tools/check_source.py
@@ -43,8 +43,18 @@ jobs:
           python -m sphinx -q -E -a -W --keep-going -b html docs target/docs/html
           python tools/check_docs.py --html target/docs/html
       - run: python -m unittest discover -s tools -p 'test_*.py'
+      - name: Record version-bound public-path verification
+        run: node tools/verify-feature.mjs persistence.correctness --input fixture=repository-v1
+      - name: Retain public-path verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: public-path-evidence-${{ github.sha }}
+          path: target/governance-verification
+          if-no-files-found: ignore
+          retention-days: 7
       - run: cargo fmt --all -- --check
-      - run: rustfmt --edition 2024 --check tools/diagram_dump.rs tools/benchmark_driver.rs benches/native/cocycle.rs tools/reference/rips_cocycle.rs tools/reference/sparse_cocycle.rs tools/reference/homology_operator.rs benches/pipeline/cocycle.rs benches/distances/cocycle.rs
+      - run: rustfmt --edition 2024 --check tools/diagram_dump.rs tools/benchmark_driver.rs benches/native/cocycle.rs tools/reference/rips_cocycle.rs tools/reference/sparse_cocycle.rs tools/reference/homology_operator.rs tools/reference/learning_handoff.rs benches/pipeline/cocycle.rs benches/distances/cocycle.rs
       - run: rustfmt --edition 2024 --config skip_children=true --check benches/optimization/cocycle.rs benches/optimization/dense_core.rs
       - run: cargo clippy --locked --all-targets --all-features -- -D warnings
       - run: cargo build --locked
@@ -93,10 +103,20 @@ jobs:
       - run: cargo test --locked --example complex_construction
       - run: cargo test --locked --release --example complex_construction
       - run: cargo run --locked --example diagram_distances
+      - run: cargo run --locked --example hausdorff
+      - run: cargo test --locked --example hausdorff
+      - run: cargo test --locked --release --example hausdorff
+      - run: cargo run --locked --example comparison_routes
+      - run: cargo test --locked --example comparison_routes
+      - run: cargo test --locked --release --example comparison_routes
       - run: cargo run --locked --example critical_sets
       - run: cargo run --locked --example homology_operators
       - run: cargo run --locked --example path_homology
       - run: cargo run --locked --example path_persistence
+      - run: cargo run --locked --example sheaf_probe
+      - run: cargo run --locked --example filtration_feedback
+      - run: cargo test --locked --example sheaf_probe --example filtration_feedback
+      - run: cargo test --locked --release --example sheaf_probe --example filtration_feedback
       - run: cargo test --locked --example critical_sets
       - run: cargo test --locked --release --example critical_sets
 
@@ -113,8 +133,11 @@ jobs:
           toolchain: 1.91.0
       - run: cargo test --locked --all-features
       - run: cargo check --locked --all-targets --all-features
+      - run: cargo test --locked --example sheaf_probe --example filtration_feedback
       - run: cargo test --locked --example complex_construction
       - run: cargo test --locked --example critical_sets
+      - run: cargo test --locked --example hausdorff
+      - run: cargo test --locked --example comparison_routes
 
   package:
     name: Package and packaged example
@@ -127,7 +150,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: cargo package --locked
@@ -140,9 +163,12 @@ jobs:
           package = metadata["packages"][0]
           print("{}/package/{}-{}/Cargo.toml".format(metadata["target_directory"], package["name"], package["version"]))')"
           python3 tools/check_docs.py --root "$(dirname "$package_manifest")"
-          for example in square diagram_analysis diagram_distances complex_construction critical_sets homology_operators; do
+          for example in square diagram_analysis diagram_distances hausdorff comparison_routes complex_construction critical_sets homology_operators sheaf_probe filtration_feedback; do
             cargo run --locked --manifest-path "$package_manifest" --example "$example"
           done
           cargo test --locked --manifest-path "$package_manifest" --example complex_construction
           cargo test --locked --manifest-path "$package_manifest" --example critical_sets
+          cargo test --locked --manifest-path "$package_manifest" --example hausdorff
+          cargo test --locked --manifest-path "$package_manifest" --example comparison_routes
+          cargo test --locked --manifest-path "$package_manifest" --example sheaf_probe --example filtration_feedback
           cargo run --locked --manifest-path "$package_manifest" --example hodge_laplacian > target/hodge-package.jsonl
