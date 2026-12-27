@@ -200,8 +200,9 @@ performance gates are untouched.
 
 Use #69's existing finite same-owner stages and identity inclusions as the
 available input, together with #73's spectral conventions. A list of ordinary
-stage spectra does not implement the pair's persistent spectrum. #109's future
-reader needs both stage identities and the actual persistent operator definition.
+stage spectra does not implement the pair's persistent spectrum. The bounded
+`PersistentLaplacian`/`LaplacianSpectrum` reader consumes both stage identities
+and the actual persistent operator definition.
 
 The selected first mathematical contract is the real, ordinary nonaugmented
 persistent Laplacian for a weighted simplicial inclusion, following Mémoli,
@@ -280,12 +281,13 @@ maps must fail rather than silently compare equal shapes. The same-source
 integer inclusion can be reduced to F2, but a real spectral nullity concerns
 real homology; torsion may make a prime-field PH result different.
 
-Stage B remains unimplemented. Its future acceptance runs the restricted-domain
-construction on an actual producer, compares persistent zero multiplicity to an
-independent real boundary-rank/image calculation, checks the same-stage limit
-and eigenpair errors, and records source extraction/subspace/solver costs.
-The example above fixes a first nontrivial pair without reimplementing that
-producer or blocking the existing-code #94 exit.
+The bounded real restricted-domain producer and `LaplacianSpectrum` reader now
+implement this handoff. Their tests and the optional spectral-feature
+reproduction compare the constructed operators and spectra against independent
+rational/nullspace and restricted-boundary controls, including the same-stage
+Hodge limit, singular blocks, eigenpair residuals and source extraction/subspace
+costs. The hand example above remains a contract check; scalable sparse persistent
+spectra and arbitrary weighted Grams remain outside this bounded dense route.
 
 ## F2 class and transport handoff: #90
 
@@ -454,9 +456,10 @@ The executable diagram route validates current behavior only.
 The two planned routes are topology-to-external-tool and
 filtration-stage-to-external-tool. Neither requires PH, a diagram or distance.
 #84's [analysis/learning report](analysis-learning.md) supplies the existing
-descriptor and export boundaries; #111 owns future feature/external-call
-implementation. This stage fixes exchange information, without deploying a
-trainer, binding or new feature algorithm.
+descriptor and export boundaries. The bounded #111 reproduction now supplies
+actual Rust two-scale persistent spectra, exported feature/mask arrays and a
+separate scikit-learn consumer; a general external trainer, binding or new
+feature algorithm remains outside that file-exchange route.
 
 | Information | Direct topology route | Stage route / integrity check |
 | --- | --- | --- |
@@ -552,13 +555,20 @@ data and GUDHI sublevel checks remain in the independent oracle only; GUDHI is
 not a learning runtime dependency. The fixture exporter rejects total input above
 1 MiB or 128 samples.
 
-This selects the original graph route without requiring new spectral features.
-#111 still owns persistent-spectrum feature/export/model integration; no ordinary
-graph encoding is presented as a persistent spectral result. Thirty-two synthetic
-graphs and a simple edge-presence label establish execution and data integrity,
-not broad learning quality, TopoModelX support, a production binding, or hosted
-CI/review/merge/release acceptance. The earlier table and JSON sketch describe
-the interface-stage contribution; they did not execute these routes.
+The optional bounded #111 reproduction now executes the selected Rust export and
+a separate scikit-learn consumer, with independent matrix/spectrum checks,
+complete sample/pair/column identity joins, retained failure records and fixed
+source/dependency/input identities. Export success remains distinct from external
+execution and training quality; the local JSON roundtrip above is interface
+evidence, not a general trainer or binding claim.
+
+This selects the original graph route without requiring new spectral features;
+the bounded #111 path is separate. No ordinary graph encoding is presented as a
+persistent spectral result. Thirty-two synthetic graphs and a simple edge-presence
+label establish execution and data integrity, not broad learning quality,
+TopoModelX support, a production binding, or hosted CI/review/merge/release
+acceptance. The earlier table and JSON sketch describe the interface-stage
+contribution; they did not execute these routes.
 
 ## Optional feedback and invalidation decision: #93
 
@@ -666,7 +676,7 @@ in the retained example-process duration; there is no comparative timing claim.
 | #89 | Bounded real persistent operators integrated through #134, with actual same-source pairs, spectra and independent exact/numerical controls | Scalable sparse persistent spectra remain outside the bounded dense route. |
 | #90 | Actual #75 class queries, finite transport, barcode and raw-D witnesses; separate-PH integration regression | Bounded coordinate-inclusion route accepted; no global stretch or arbitrary-map claim. |
 | #91 | Existing diagram comparison/scalar-consumer doctest and direct-object comparability table | #110's selected non-diagram data/result comparison and relevant analysis. |
-| #92 | Ordered exchange contract; optional graph/stage exporter and separate scikit-learn execution with complete key joins | Replay both routes using the pinned optional tool environment; persistent spectral features remain #111. |
+| #92 | Ordered exchange contract; bounded #111 Rust spectral export, optional graph/stage exporter and separate scikit-learn execution with complete key joins | Replay both routes using the pinned optional tool environment; general external trainer/binding, graph/stage production integration and scalable spectral work remain separate. |
 | #93 | Explicit application update/recompute loop, analytic contraction, finite differences and GUDHI PH; tie counterexample | Research decision complete; general gradient/training APIs deferred with stated conditions. |
 | #109 | Owned actual spectral/F2 results and independent direct example consumers integrated through #134 | Unified serialization and Rust-to-external-learning feature production remain separate. |
 | #94 | Fixed combined source disposition/cost audit; owned-stage/F3/witness/consumer regression and full local checks | Approved main integration and exact-head hosted/native acceptance; no release claim. |

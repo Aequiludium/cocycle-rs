@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Extend the optional persistent spectral reproduction with actual Rust
+  two-scale spectra and 160-column feature/mask exports. Run external forests
+  on those exports with independent matrix checks and matched PH, ordinary
+  spectrum, mask and domain-size controls; keep learning outside the crate.
+  Bound compressed and expanded NPZ inputs and validate NPY headers, shapes
+  and dtypes before loading arrays in the external model consumer.
+
 - Add a bounded optional supplied-graph/stage exporter and separate scikit-learn
   route checks with complete sample/stage joins, independent signed-incidence and
   GUDHI source checks, retained provenance and an isolated learning-only reference
