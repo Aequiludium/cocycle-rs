@@ -30,7 +30,7 @@ jobs:
           ref: a11bf50b8c8320651e9ac015566778d957af9c17
           path: target/operator-reference-source
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
@@ -56,6 +56,15 @@ jobs:
       - run: cargo build --locked --release
       - run: rustc --edition 2024 -C opt-level=3 tools/reference/homology_operator.rs --extern cocycle=target/release/libcocycle.rlib -L dependency=target/release/deps -o target/homology-worker
       - run: python tools/check_homology_operators.py --reference target/operator-reference-source --worker target/homology-worker --native-dir target/operator-extension --oracle-python python --geometry --samples 0 --output target/operator-correctness
+      - run: cargo build --locked --release --example sheaf_probe --example filtration_feedback
+      - run: python tools/check_research_routes.py --sheaf target/release/examples/sheaf_probe --feedback target/release/examples/filtration_feedback --gudhi --output target/research-routes-correctness
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: research-routes-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: error
+          retention-days: 14
+          path: target/research-routes-correctness/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -75,7 +84,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -175,7 +184,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -193,6 +202,13 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libcgal-dev libboost-dev
       - run: python -m pip install gudhi==3.11.0 numpy==2.4.6 POT==0.9.6.post1
       - run: python tools/compare_distances.py --quick --output target/distance-reference
+      - run: cargo run --locked --release --example comparison_routes > target/distance-reference/comparison-routes.jsonl
+      - run: python tools/check_comparison_routes.py target/distance-reference/comparison-routes.jsonl --references --topp target/distance-reference/build/topp --topp-build target/distance-reference/build/build.json > target/distance-reference/comparison-routes-summary.json
+      - name: Record composed route provenance and resource scope
+        run: |
+          git rev-parse HEAD > target/distance-reference/comparison-routes-source-sha.txt
+          sha256sum examples/comparison_routes.rs tools/check_comparison_routes.py tools/check_hausdorff.py tools/distance_common.py target/release/examples/comparison_routes > target/distance-reference/comparison-routes-hashes.txt
+          target/release/examples/comparison_routes --measure > target/distance-reference/comparison-routes-measure.json
       - run: python tools/benchmark_distances.py --quick --samples 1 --groups baseline arena --families uniform sparse --sizes 8 32 --output target/distance-smoke
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -204,6 +220,11 @@ jobs:
             target/distance-reference/environment.json
             target/distance-reference/results.json
             target/distance-reference/summary.json
+            target/distance-reference/comparison-routes.jsonl
+            target/distance-reference/comparison-routes-summary.json
+            target/distance-reference/comparison-routes-source-sha.txt
+            target/distance-reference/comparison-routes-hashes.txt
+            target/distance-reference/comparison-routes-measure.json
             target/distance-reference/fixtures/
             target/distance-reference/build/build.json
             target/distance-reference/build/build.log
@@ -231,7 +252,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -299,7 +320,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -372,7 +393,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -438,7 +459,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
         with:
           toolchain: stable
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -472,7 +493,10 @@ jobs:
           PY
       - name: Run independent comparisons
         run: |
-          python -m unittest discover -s tools -p 'test_reproduce_persistent_spectral_features.py' 2>&1 | tee target/persistent-spectral-reference/tests.log
+          cargo build --locked --lib
+          rustfmt --edition 2024 --check tools/reference/persistent_spectral_baseline.rs
+          rustc --edition 2024 -D warnings tools/reference/persistent_spectral_baseline.rs --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps -o target/persistent-spectral-reference/spectral-worker
+          SPECTRAL_WORKER="$PWD/target/persistent-spectral-reference/spectral-worker" python -m unittest discover -s tools -p 'test_reproduce_persistent_spectral_features.py' 2>&1 | tee target/persistent-spectral-reference/tests.log
           python tools/reproduce_persistent_spectral_features.py --author-source target/persistent-spectral-sources/perslap/src/perslap.py --output target/persistent-spectral-reference/reproduction 2>&1 | tee target/persistent-spectral-reference/check.log
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
@@ -508,8 +532,18 @@ jobs:
       - run: cargo test --locked --example complex_construction
       - run: cargo test --locked --release --example complex_construction
       - run: cargo run --locked --example diagram_distances
+      - run: cargo run --locked --example hausdorff
+      - run: cargo test --locked --example hausdorff
+      - run: cargo test --locked --release --example hausdorff
+      - run: cargo run --locked --example comparison_routes
+      - run: cargo test --locked --example comparison_routes
+      - run: cargo test --locked --release --example comparison_routes
       - run: cargo run --locked --example critical_sets
       - run: cargo run --locked --example homology_operators
+      - run: cargo run --locked --example sheaf_probe
+      - run: cargo run --locked --example filtration_feedback
+      - run: cargo test --locked --example sheaf_probe --example filtration_feedback
+      - run: cargo test --locked --release --example sheaf_probe --example filtration_feedback
       - run: cargo test --locked --example critical_sets
       - run: cargo test --locked --release --example critical_sets
 
@@ -537,10 +571,93 @@ jobs:
       - run: cargo test --locked --example complex_construction
       - run: cargo test --locked --release --example complex_construction
       - run: cargo run --locked --example diagram_distances
+      - run: cargo run --locked --example hausdorff
+      - run: cargo test --locked --example hausdorff
+      - run: cargo test --locked --release --example hausdorff
+      - run: cargo run --locked --example comparison_routes
+      - run: cargo test --locked --example comparison_routes
+      - run: cargo test --locked --release --example comparison_routes
       - run: cargo run --locked --example critical_sets
       - run: cargo run --locked --example homology_operators
+      - run: cargo run --locked --example sheaf_probe
+      - run: cargo run --locked --example filtration_feedback
+      - run: cargo test --locked --example sheaf_probe --example filtration_feedback
+      - run: cargo test --locked --release --example sheaf_probe --example filtration_feedback
       - run: cargo test --locked --example critical_sets
       - run: cargo test --locked --release --example critical_sets
+
+  hausdorff:
+    name: Euclidean Hausdorff reference comparisons
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          toolchain: stable
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6 scipy==1.15.3 gudhi==3.12.0
+      - run: mkdir -p target/hausdorff-reference
+      - run: cargo run --locked --release --example hausdorff -- --fixtures > target/hausdorff-reference/fixtures.jsonl
+      - run: python tools/check_hausdorff.py target/hausdorff-reference/fixtures.jsonl --references > target/hausdorff-reference/summary.json
+      - name: Record source identity
+        run: |
+          git rev-parse HEAD > target/hausdorff-reference/source-sha.txt
+          sha256sum src/geometry/distance.rs src/geometry/mod.rs src/execution/mod.rs examples/hausdorff.rs tools/check_hausdorff.py target/release/examples/hausdorff > target/hausdorff-reference/source-hashes.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: hausdorff-reference-${{ github.sha }}-${{ github.run_attempt }}
+          path: target/hausdorff-reference/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  external-learning:
+    name: External learning routes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      COCYCLE_LEARNING_WORKER: ${{ github.workspace }}/target/learning-handoff
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
+        with:
+          toolchain: stable
+      - run: python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.7.2 threadpoolctl==3.6.0 joblib==1.6.0 gudhi==3.12.0
+      - name: Prepare a learning-only consumer environment
+        run: |
+          python -m venv target/learning-runtime
+          target/learning-runtime/bin/python -m pip install numpy==2.2.6 scipy==1.15.3 scikit-learn==1.7.2 threadpoolctl==3.6.0 joblib==1.6.0
+          target/learning-runtime/bin/python -c "import importlib.util; assert importlib.util.find_spec('gudhi') is None"
+      - run: cargo build --locked --release
+      - run: rustfmt --edition 2024 --check tools/reference/learning_handoff.rs
+      - run: rustc --edition 2024 -D warnings -C opt-level=3 tools/reference/learning_handoff.rs --extern cocycle=target/release/libcocycle.rlib -L dependency=target/release/deps -o target/learning-handoff
+      - name: Check exporter error propagation
+        run: |
+          rustc --test --edition 2024 -D warnings tools/reference/learning_handoff.rs --extern cocycle=target/release/libcocycle.rlib -L dependency=target/release/deps -o target/learning-handoff-tests
+          target/learning-handoff-tests
+      - run: python -m unittest discover -s tools -p 'test_check_external_learning.py'
+      - run: python tools/check_external_learning.py --worker target/learning-handoff --python target/learning-runtime/bin/python --output target/external-learning
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: external-learning-${{ github.sha }}-${{ github.run_attempt }}
+          if-no-files-found: ignore
+          retention-days: 14
+          path: target/external-learning/
 
   split-spectral-rust:
     name: Split-spectral Rust parity
@@ -560,7 +677,7 @@ jobs:
           ref: 8ee8f49b1aed55816456a0ef46eeec2501151235
           path: target/split-round1-reference
           persist-credentials: false
-      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # stable
