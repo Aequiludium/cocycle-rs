@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- Add executable direct-comparison routes: identified point sets, actual Rips
+  results and aligned finite simplex filtrations, with explicit unit/source
+  declarations, independent PH/matching replay and scalar-consumer checks.
+- Add direct symmetric Euclidean Hausdorff comparison for nonempty point sets
+  and owned sample-distance matrices preserving ordered IDs, with shared work
+  budgets, cancellation, stable norms and no persistence prerequisite.
+
+- Extend the optional persistent spectral reproduction with actual Rust
+  two-scale spectra and 160-column feature/mask exports. Run external forests
+  on those exports with independent matrix checks and matched PH, ordinary
+  spectrum, mask and domain-size controls; keep learning outside the crate.
+  Bound compressed and expanded NPZ inputs and validate NPY headers, shapes
+  and dtypes before loading arrays in the external model consumer.
+
+- Add a bounded optional supplied-graph/stage exporter and separate scikit-learn
+  route checks with complete sample/stage joins, independent signed-incidence and
+  GUDHI source checks, retained provenance and an isolated learning-only reference
+  job. The external consumer protocol uses `--manifest` instead of `--fixture`.
+
+- Add bounded, runnable graph-sheaf and application-owned filtration-feedback
+  investigations, independent hand/GUDHI checks, and an F2 stage-transport
+  regression against separate ordinary persistence. These examples add no
+  generalized-sheaf, autodiff or global projection-optimization API.
+
 - Direct path H0/H1 computation returns the shared PersistenceResult, keeping
   relation generators and traversal diagnostics private. Add a matched-output
   native comparison protocol for generic and direct ordinary H0/H1 diagrams.
