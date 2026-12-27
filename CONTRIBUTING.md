@@ -82,7 +82,11 @@ quality, test, and MSRV jobs:
 
 ```sh
 cargo fmt --all -- --check
+rustfmt --edition 2024 --check tools/reference/hecs.rs
+rustc --edition 2024 -D warnings --test tools/reference/hecs.rs -o target/hecs-tests
+target/hecs-tests
 rustfmt --edition 2024 --check tools/diagram_dump.rs tools/benchmark_driver.rs benches/native/cocycle.rs tools/reference/rips_cocycle.rs tools/reference/sparse_cocycle.rs tools/reference/homology_operator.rs benches/pipeline/cocycle.rs benches/distances/cocycle.rs tools/reference/dirac_cocycle.rs tools/reference/learning_handoff.rs
+rustfmt --edition 2024 --check tools/reference/nonbranching.rs tools/reference/nonbranching_library.rs
 rustfmt --edition 2024 --config skip_children=true --check benches/optimization/cocycle.rs benches/optimization/dense_core.rs
 cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-features
@@ -109,6 +113,7 @@ cargo run --locked --example persistent_laplacian
 cargo test --locked --example critical_sets
 cargo test --locked --release --example critical_sets
 cargo run --locked --example hodge_laplacian > target/hodge-rust.jsonl
+cargo run --locked --example hecs
 RUSTDOCFLAGS="-D warnings" cargo doc --locked --no-deps
 cargo +1.91.0 test --locked --all-features
 cargo +1.91.0 check --locked --all-targets --all-features
@@ -352,7 +357,7 @@ migration steps. GitHub Release reuses that section rather than a separate histo
    package job. That job builds the archive, runs the curated packaged examples
    `square`, `diagram_analysis`, `diagram_distances`, `hausdorff`, `comparison_routes`,
    `complex_construction`, `critical_sets`, `homology_operators`, `sheaf_probe`,
-   `filtration_feedback` and `hodge_laplacian`, and tests the packaged
+   `filtration_feedback`, `hecs` and `hodge_laplacian`, and tests the packaged
    `complex_construction`, `critical_sets`, `hausdorff`, `comparison_routes`,
    `sheaf_probe` and `filtration_feedback` examples. Do not substitute checks from
    an earlier PR commit.
