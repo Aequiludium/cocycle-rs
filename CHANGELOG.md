@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add bounded real-coordinate Gram flips, spectral recombination and verified
+  harmonic-kernel restriction, with a separate paper-basic LOBPCG path. Complete
+  spectra, numerical rank ambiguity and original-coordinate residuals remain
+  explicit; existing Hodge, Dirac and persistent `spectrum()` behavior is unchanged.
+
 - Add executable direct-comparison routes: identified point sets, actual Rips
   results and aligned finite simplex filtrations, with explicit unit/source
   declarations, independent PH/matching replay and scalar-consumer checks.
