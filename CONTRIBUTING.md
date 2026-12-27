@@ -349,9 +349,13 @@ migration steps. GitHub Release reuses that section rather than a separate histo
    through the normal PR process.
 2. Use a clean checkout of that merged commit. Confirm `git status --short` is
    empty and all required CI checks succeeded for its exact SHA, including the
-   package job. That job builds the archive, runs its `square`, `diagram_analysis`,
-   `diagram_distances` and `complex_construction` examples, and tests the packaged
-   construction example. Do not substitute checks from an earlier PR commit.
+   package job. That job builds the archive, runs the curated packaged examples
+   `square`, `diagram_analysis`, `diagram_distances`, `hausdorff`, `comparison_routes`,
+   `complex_construction`, `critical_sets`, `homology_operators`, `sheaf_probe`,
+   `filtration_feedback` and `hodge_laplacian`, and tests the packaged
+   `complex_construction`, `critical_sets`, `hausdorff`, `comparison_routes`,
+   `sheaf_probe` and `filtration_feedback` examples. Do not substitute checks from
+   an earlier PR commit.
 3. Inspect `cargo package --locked --list` for unintended files and run
    `cargo publish --locked --registry crates-io --dry-run` from that checkout.
    Authenticate as a crates.io owner using `cargo login` if needed. Then run

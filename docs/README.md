@@ -28,8 +28,9 @@ Standard real Hodge action and eigenpairs, Dirac action and signed boundary mode
 and bounded real persistent Laplacians are available in this checkout. None of
 these operators is included in released 0.1.1. Production spectral consumers,
 general SPD/complex Hodge, general Dirac spectra, scalable sparse persistent spectra,
-optimal F2 projections, further non-diagram comparisons, external-learning integration and
-automatic feedback remain future contracts.
+optimal F2 projections, further non-diagram comparisons and automatic feedback remain
+future contracts. A bounded external-learning reproduction with Rust persistent-spectral
+export is available in this checkout; production learning integration remains future.
 The [roadmap](design/roadmap.md#phase-4-priorities) sets priorities; input/result
 reports retain the proposals.
 

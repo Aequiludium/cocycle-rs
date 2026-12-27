@@ -506,8 +506,9 @@ Each dense buffer is capped at 4,096 f64 entries and each construction and solve
 has a separate 20-million-unit work limit. The controller caps each child at
 30 seconds; non-timeout requests and raw stdout/stderr are retained before
 validation, and timeouts retain their combined output in a timeout record. Empty
-domains are computed empty spectra; missing/failed/partial blocks are errors and
-never become feature rows.
+domains are computed empty spectra; worker missing, failed or partial responses are
+errors and never become feature rows. Smallest-prefix partial blocks declared with
+`coverage == "smallest"` remain supported by the vectorizer.
 It checks basis-aligned matrices against the independent restricted-boundary
 nullspace oracle at absolute tolerance `1e-9`, then compares full spectra,
 feature values and masks. Per-scale ordinary Hodge spectra remain a baseline.
