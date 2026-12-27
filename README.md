@@ -35,6 +35,10 @@ dependencies and no unsafe code.
   and source-local coordinates.
 - **Diagram distances** — exact bottleneck (L-infinity), W1 (L-infinity) and
   W2 (Euclidean) matching of complete diagrams, preserving essential multiplicity.
+- **Unreleased point-set distances** — symmetric Euclidean Hausdorff comparison
+  and identified sample matrices, without computing persistence. Run
+  `cargo run --locked --example hausdorff`; see the
+  [usage contract](docs/guides/interface-contracts.md#compare-point-sets-and-retain-sample-identities).
 - **Unreleased critical sets** — opt-in sparse F₂ Big Steps endpoint proposals
   with bounded Partial U; updates and differentiation remain caller-owned.
 - **Unreleased persistent Laplacians** — bounded real stage-pair Schur operators,
@@ -161,8 +165,8 @@ See the [architecture](docs/development/architecture.md#six-responsibilities-and
 [interface guide](docs/guides/interface-contracts.md). Standard real Hodge,
 Dirac and bounded persistent Laplacian operators are available in this source
 checkout. General weighted models, certified global partial spectra, scalable
-persistent spectra, optimal F₂ projections, non-diagram similarity and production
-learning integration remain future contracts. The
+persistent spectra, optimal F₂ projections, further non-diagram comparisons and
+production learning integration remain future contracts. The
 [route report](docs/research/route-integration.md) retains the earlier handoff.
 
 Work and memory depend on the input and reduction fill-in. Rips comparisons
