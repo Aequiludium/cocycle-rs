@@ -10,10 +10,10 @@ own the unified checkout scope. This report composes the
 [input](input-contracts.md) and [result](result-contracts.md) proposals; its
 handoff tables are route requirements, not additional authoritative APIs.
 
-This 2026-10-11 record separates existing pipeline acceptance from future
-algorithm integration. The current issue scopes require interface preparation
-for #88-#93, while keeping their later running goals open. Contract examples,
-hand calculations and ordinary PH are not executions of future algorithms.
+The 2026-10-11 baseline separated interface preparation from later algorithm
+integration. Its hand calculations are not algorithm executions. The current
+finite F2 workflow and bounded research experiments are identified in the
+#90/#93 sections and coverage table below; historical stack states remain dated.
 
 On 2026-10-12, main `c85ef24853fb19d510602e7339f82065a3dafdba` already contains
 #102-#107 and #112 through [PR #122](https://github.com/Aequiludium/cocycle-rs/pull/122).
@@ -200,8 +200,9 @@ performance gates are untouched.
 
 Use #69's existing finite same-owner stages and identity inclusions as the
 available input, together with #73's spectral conventions. A list of ordinary
-stage spectra does not implement the pair's persistent spectrum. #109's future
-reader needs both stage identities and the actual persistent operator definition.
+stage spectra does not implement the pair's persistent spectrum. The bounded
+`PersistentLaplacian`/`LaplacianSpectrum` reader consumes both stage identities
+and the actual persistent operator definition.
 
 The selected first mathematical contract is the real, ordinary nonaugmented
 persistent Laplacian for a weighted simplicial inclusion, following Mémoli,
@@ -280,12 +281,13 @@ maps must fail rather than silently compare equal shapes. The same-source
 integer inclusion can be reduced to F2, but a real spectral nullity concerns
 real homology; torsion may make a prime-field PH result different.
 
-Stage B remains unimplemented. Its future acceptance runs the restricted-domain
-construction on an actual producer, compares persistent zero multiplicity to an
-independent real boundary-rank/image calculation, checks the same-stage limit
-and eigenpair errors, and records source extraction/subspace/solver costs.
-The example above fixes a first nontrivial pair without reimplementing that
-producer or blocking the existing-code #94 exit.
+The bounded real restricted-domain producer and `LaplacianSpectrum` reader now
+implement this handoff. Their tests and the optional spectral-feature
+reproduction compare the constructed operators and spectra against independent
+rational/nullspace and restricted-boundary controls, including the same-stage
+Hodge limit, singular blocks, eigenpair residuals and source extraction/subspace
+costs. The hand example above remains a contract check; scalable sparse persistent
+spectra and arbitrary weighted Grams remain outside this bounded dense route.
 
 ## F2 class and transport handoff: #90
 
@@ -373,6 +375,17 @@ future work. The fixed reference is an external oracle, not a runtime dependency
 frozen public-workflow timings do not measure this new composed stage terminal.
 Main merge, hosted acceptance and release remain separate from local validation.
 
+The bounded #75/#90 route is implemented on main through #123/#134. The public
+`homology_operators` example executes both single-scale readout and finite
+transport. The separate-PH integration test uses three disjoint rings, two
+different finite deaths, terminal survival and a repeated observed scale. It
+checks the family against ordinary PH and replays every source cycle-basis
+representative's target-boundary witness. Owner/run mixing, cost changes,
+noncycles, overflow, cancellation and retries remain covered by existing tests.
+Accepting this finite coordinate-inclusion route does not adopt global minimum
+stretch or arbitrary chain maps. Those extensions need their own selected
+definitions and consumers; they are not hidden functionality of this API.
+
 ## Direct comparison and consumption handoff: #91
 
 The Unreleased [point-set comparison](../guides/interface-contracts.md#compare-point-sets-and-retain-sample-identities)
@@ -455,9 +468,10 @@ proof, cross-library speedup, merge or release claim.
 The two planned routes are topology-to-external-tool and
 filtration-stage-to-external-tool. Neither requires PH, a diagram or distance.
 #84's [analysis/learning report](analysis-learning.md) supplies the existing
-descriptor and export boundaries; #111 owns future feature/external-call
-implementation. This stage fixes exchange information, without deploying a
-trainer, binding or new feature algorithm.
+descriptor and export boundaries. The bounded #111 reproduction now supplies
+actual Rust two-scale persistent spectra, exported feature/mask arrays and a
+separate scikit-learn consumer; a general external trainer, binding or new
+feature algorithm remains outside that file-exchange route.
 
 | Information | Direct topology route | Stage route / integrity check |
 | --- | --- | --- |
@@ -534,20 +548,47 @@ allocate or copy explicitly. Process setup, serialization, external execution
 and output validation are distinct cost/error boundaries. No Rust mathematical
 core dependency on an ML runtime is introduced.
 
-Stage B remains unimplemented until #111 supplies a selected real exporter and
-external call. Then both routes must actually execute, check complete input/output
-key joins and failure propagation, record fixed tool/runtime/input identities,
-and distinguish export success from external execution and training quality.
-This local roundtrip is interface evidence, not either running route.
+The local roundtrip above remains interface evidence. The bounded graph/stage
+implementation added on 2026-10-23 uses the existing supplied-complex and stage
+readers with a separate scikit-learn fit/predict process; see the
+[replay commands and acceptance contract](https://github.com/Aequiludium/cocycle-rs/blob/main/tools/README.md#direct-external-learning-acceptance-92).
+It verifies both actual exports, independent signed incidence and GUDHI sublevel
+sets, complete sample/stage and label joins, failure propagation, and scalar
+replay of returned predictions. Source/base SHA, dirty state, source/binary/input
+hashes, pinned dependencies and process costs accompany each run. Empty stages,
+isolates and nonconsecutive original vertex IDs are exercised explicitly.
+The external consumer receives exported records plus a sample/layout/label
+manifest. The manifest contains sample keys/order, source snapshots, the shared
+ascending vertex-ID universe, stage grid, labels and split keys, without per-cell
+births or coordinate values. Each exported record declares its own ordered 0/1-cell
+bases, signed incidence boundary and supplied vertex coordinates, so the consumer
+can encode declared values without opening the source fixture. Original fixture
+data and GUDHI sublevel checks remain in the independent oracle only; GUDHI is
+not a learning runtime dependency. The fixture exporter rejects total input above
+1 MiB or 128 samples.
+
+The optional bounded #111 reproduction now executes the selected Rust export and
+a separate scikit-learn consumer, with independent matrix/spectrum checks,
+complete sample/pair/column identity joins, retained failure records and fixed
+source/dependency/input identities. Export success remains distinct from external
+execution and training quality; the local JSON roundtrip above is interface
+evidence, not a general trainer or binding claim.
+
+This selects the original graph route without requiring new spectral features;
+the bounded #111 path is separate. No ordinary graph encoding is presented as a
+persistent spectral result. Thirty-two synthetic graphs and a simple edge-presence
+label establish execution and data integrity, not broad learning quality,
+TopoModelX support, a production binding, or hosted CI/review/merge/release
+acceptance. The earlier table and JSON sketch describe the interface-stage
+contribution; they did not execute these routes.
 
 ## Optional feedback and invalidation decision: #93
 
-Current decision: defer automatic/differentiable learning feedback. Retain an
-application's explicit parameter-update-and-recompute route as the compatibility
-boundary. There is no selected external training/loss/derivative producer yet,
-and ties can change topology, pairing and result ordinals. This is a reasoned
-deferral of optional research, not deletion of its later scientific goal or a
-proof that all differentiable TDA is impossible. It does not block #94.
+Current decision: adopt an explicit application-owned update/recompute experiment
+on a stated differentiable region; defer a general automatic-gradient or training
+API. Ties can change topology, pairing and result ordinals. This completes #93's
+bounded research/decision scope, not all differentiable TDA or external-learning
+integration. It does not block #94.
 
 | Update | Applicable invalidation and ownership |
 | --- | --- |
@@ -613,26 +654,43 @@ Cache invalidation cannot be replaced by a finite-difference number. Persist
 selected parameters/source IDs and the actual mathematical question with each
 run; errors or missing outputs must not feed a fabricated loss.
 
-Stage A is complete with this invalidation contract and deferral decision.
-If optional stage B is selected later, first choose the actual model/parameter
-map and loss, justify differentiability on its stated domain or an explicit
-nonsmooth method, and check gradients against independent finite differences
-away from ties and dedicated degeneracy cases. Run one fixed input through the
-actual update/export/compute loop with old/new identities and cost boundaries.
-The current fixture is existing PH plus a hand slope check, not an implemented
-learning feedback loop or production gradient API.
+The runnable [`filtration_feedback`](../../examples/filtration_feedback.rs)
+now closes the small experiment. Define `J(theta)=(m(theta)-1)^2/2`, where
+`m(theta)=max(0,theta)` is the actually recomputed finite H0 persistence above.
+On `theta>0`, `J'=theta-1`. Starting at 2 with step 1/2 gives
+`theta_k=1+2^-k` and `J_k=4^-k/2`, so all nine recorded samples stay in that
+region. Three dyadic finite-difference scales independently check the derivative
+in tests. Every iteration rebuilds the source and result with a distinct sample
+key; an old owned diagram still has mass 2 after updates. These keys describe
+application samples, not authenticated dataset identity or reusable cell IDs.
+
+At zero the left/right loss slopes tend to 0/-1, and the negative half-line is
+flat with loss 1/2. The example rejects its gradient request outside the positive
+region. Thus neither smoothness at ties nor global optimization from arbitrary
+starts is asserted. [CCGIKU21](../reference/bibliography.md#ccgiku21), section 3.2,
+motivates fixed-order differentiability and section 4.2 gives total persistence;
+the scalar contraction here is derived directly rather than attributed to its
+more general stochastic theorem. The independent research checker replays all
+12 PH outputs with GUDHI and checks exact contraction/tie expectations.
+
+This is an actual application feedback loop without new library gradient,
+cache or trainer APIs. A general extension still needs a selected loss and
+parameter map, tie/subgradient semantics and independent derivative evidence.
+Fresh result construction, source validation and process overhead are included
+in the retained example-process duration; there is no comparative timing claim.
 
 ## Current route coverage and later running goals
 
 | Issue | Current delivered evidence in this stack | Later running gate |
 | --- | --- | --- |
 | #87 | Closed fixed-main baseline, reused inputs/expectations and consumer/cost boundaries | Each migration's own review; not a future algorithm prerequisite. |
-| #88 | Signed source/basis/Gram/Dirac contract; exact triangle/edge expectations | Real #73/#74 producers and #109 reader; action/result/error/cost checks. |
-| #89 | Existing stage/inclusion doctest; persistent-pair definition and exact induced-Gram counterexample | Actual restricted-domain persistent spectrum; independent real persistent rank/nullity. |
-| #90 | Three-degree F2/maps/cost/query contract; exhaustive declared-matrix legality and fill witness | Actual #75 class/query and transport workflows; legal versus optimal evidence. |
+| #88 | Real Hodge/Dirac action and owned numerical results integrated through #134; direct examples and independent references | General Grams, full Dirac spectra and numerical index certification remain separate. |
+| #89 | Bounded real persistent operators integrated through #134, with actual same-source pairs, spectra and independent exact/numerical controls | Scalable sparse persistent spectra remain outside the bounded dense route. |
+| #90 | Actual #75 class queries, finite transport, barcode and raw-D witnesses; separate-PH integration regression | Bounded coordinate-inclusion route accepted; no global stretch or arbitrary-map claim. |
 | #91 | Existing diagram comparison/scalar-consumer doctest and direct-object comparability table | #110's selected non-diagram data/result comparison and relevant analysis. |
-| #92 | Ordered topology/stage/feature exchange contract and local JSON roundtrip | #111 real export plus external call on both routes, with complete key joins. |
-| #93 | Invalidation/ownership contract; actual PH tie fixture and exact slope counterexample; defer automatic feedback | Optional justified model/loss and real experiment, or separately reviewed deferral. |
+| #92 | Ordered exchange contract; bounded #111 Rust spectral export, optional graph/stage exporter and separate scikit-learn execution with complete key joins | Replay both routes using the pinned optional tool environment; general external trainer/binding, graph/stage production integration and scalable spectral work remain separate. |
+| #93 | Explicit application update/recompute loop, analytic contraction, finite differences and GUDHI PH; tie counterexample | Research decision complete; general gradient/training APIs deferred with stated conditions. |
+| #109 | Owned actual spectral/F2 results and independent direct example consumers integrated through #134 | Unified serialization and Rust-to-external-learning feature production remain separate. |
 | #94 | Fixed combined source disposition/cost audit; owned-stage/F3/witness/consumer regression and full local checks | Approved main integration and exact-head hosted/native acceptance; no release claim. |
 
 The table covers the planned direct edges: topology-to-single-scale computation,
