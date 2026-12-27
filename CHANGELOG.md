@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add bounded `persistent_laplacian::relevant_pair_laplacians`: checked rational
+  real-event scheduling, joint-bucket selection, new-chain orthogonalization and
+  owned full operators in every requested basis. Preserve duplicate requests,
+  zero extension and each start's lower term; reject overflow and resource limits.
+
 - Add executable direct-comparison routes: identified point sets, actual Rips
   results and aligned finite simplex filtrations, with explicit unit/source
   declarations, independent PH/matching replay and scalar-consumer checks.
