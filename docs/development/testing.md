@@ -20,6 +20,56 @@ commands; the required Ubuntu test job runs their examples and explicitly execut
 example's colocated tests in debug/release. The scheduled reference workflow runs the same full
 platform tests on macOS and Windows; MSRV also runs those example tests.
 
+## Feature plans and execution evidence
+
+The root [governance.json](https://github.com/Aequiludium/cocycle-rs/blob/main/governance.json) maps existing public-path,
+independent-oracle and resource tests to `persistence.correctness`. An optional
+Node caller can run `node tools/verify-feature.mjs persistence.correctness --plan`
+and then the same command without `--plan`, adding `--input fixture=repository-v1`.
+This tooling is outside the Rust runtime and introduces no crate dependency.
+
+`performance.integrated` additionally requires the existing pipeline protocol's
+own tests and `tools/verify_governance_performance.py`. That thin entry point uses
+a fresh output directory and the unchanged quick pipeline with 12 measured rounds.
+Linux, Rust/C++ toolchains and the pinned source setup from
+[native measurements](https://github.com/Aequiludium/cocycle-rs/blob/main/benches/native/README.md) are required. Set
+`GOVERNANCE_GUDHI_SOURCE`, `GOVERNANCE_RIPSER_SOURCE` and, when necessary,
+`GOVERNANCE_BOOST_INCLUDE`; `PYTHON` can select an installed interpreter.
+
+Evidence under ignored `target/governance-verification` binds the actual integrated
+commit, index, inputs and environment. The original protocol records source/build
+hashes, public calling paths, preparation/conversion/construction/compute/export
+costs, diagram parity, exclusions, failures and workload-specific measurements.
+No optimized PR's earlier timing is inherited by a different integrated version.
+The quick bounded cases are validation evidence, not a universal speedup or a
+complexity theorem. Do not benchmark concurrently with other compilation or load.
+
+The adapter also records total controller wall time in `governance-run.json`,
+including build, fixture I/O, warmups, independent comparisons and artifact writes.
+This separate task cost is not a per-backend speed ranking. Worker comparisons
+retain the original protocol's declared cost exclusions; external validation
+cost is never silently assigned to a worker's compute bin.
+
+Missing setup (exit 78), dirty/changed source, skipped or zero-test commands and
+missing or incomplete property results leave the check incomplete; failed
+commands and failed property results are failed. On successful execution paths,
+checks expose per-property results from their test logs or reported artifact
+files, and assertions mirror those results rather than only the command exit
+code; non-success paths retain command-level incomplete or failed assertions.
+Caller reports and CI source URLs remain separate from independently verified
+execution provenance. Existing full CI and native mathematical comparison
+requirements still apply.
+
+Manifest version 1 requires every check to declare `propertyEvidence` with keys
+exactly matching its `properties`. Each value is one of `{"rustTests": ["rips"]}`
+(non-empty, unique Cargo test target names), `{"pythonUnittest": true}`, or
+`{"reported": true}`. Reported checks must write `GOVERNANCE_PROPERTY_RESULTS` as
+a JSON object keyed by property, with `status` equal to `passed`, `failed`, or
+`incomplete` and optional string `evidence`; missing or malformed results do not
+pass. External manifests without `propertyEvidence` are rejected rather than
+treated as passing; migrate them by mapping every declared property to the test
+target, unittest check, or reported artifact that actually evidences it.
+
 ## Test layers
 
 CI's quality job runs Rust doctests from the README, usage guides, contributor
@@ -43,6 +93,14 @@ and the release documentation gate remain in CONTRIBUTING.
 | `tests/sparse_rips.rs` | Metric hypotheses, sampling provenance, blocker topology, original IDs, approximate coverage and computation parity |
 | `tests/descriptors.rs` | Formula, endpoint, exclusion, overflow, empty-result behavior and translation/rescaling properties |
 | `tests/filtered_complex.rs` | Supplied simplicial/cell inputs, signed scales, unequal vertex births, oriented boundaries, source coverage and invalid contracts |
+| `tools/reference/learning_handoff.rs` | Optional supplied-graph/stage exporter with ordered bases, signed incidence and supplied coordinates; run `rustfmt --edition 2024 --check tools/reference/learning_handoff.rs` and its colocated error tests |
+| `tools/check_external_learning.py` | Separate scikit-learn topology/stage routes, independent original-data/GUDHI oracle, complete key joins, scalar replay and failure retention; run `python3 -m unittest discover -s tools -p 'test_check_external_learning.py'` |
+| `tests/homology_operators.rs` | Four projection identities, integer geometry minima, source/run identity, repeated stages and finite transport checked against separate ordinary PH and raw boundary witnesses |
+| `examples/sheaf_probe.rs`, `examples/filtration_feedback.rs` tests | Bounded stalk restrictions, constant/rectangular/zero controls; analytic feedback contraction, tie slopes and retained results. Run explicitly with `cargo test --example sheaf_probe --example filtration_feedback` |
+| `tools/check_research_routes.py` | Hand matrices/spectra and exact feedback expectations; optional GUDHI recomputation. Emits raw output, binary/source hashes and process durations into a fresh output directory |
+| `tests/hausdorff.rs`, `examples/hausdorff.rs` tests | Symmetric Euclidean Hausdorff distance and owned identified sample-distance matrices, budgets/cancellation, stable norms and independent reference checks; run with `--example hausdorff` |
+| `examples/comparison_routes.rs` tests | Direct comparison routes over identified point sets, Rips results and aligned finite filtrations with explicit units, independent PH/matching replay and scalar consumers |
+| `tools/check_hausdorff.py`, `tools/check_comparison_routes.py` | Independent SciPy/GUDHI Hausdorff and direct-comparison references; run their `tools/test_check_*.py` unittest modules |
 | `tests/persistent_laplacian.rs`, `src/persistent_laplacian/schur.rs` tests | Hand-derived Kron/path and Hodge matrices, singular blocks, basis/sign conjugacy, missing skeletons, resource controls and nonconvergence |
 | `tools/compare_persistent_laplacians.py` | Independent NumPy Schur/SVD, exact rational projection and real persistent ranks; optional torsion-free GUDHI checks and bounded route timings |
 | `tools/reproduce_relevant_pairs.py`, `tools/test_reproduce_relevant_pairs.py` | Exact real-event R/V, joint-bucket selection and every-pair rational reconstruction; optional GUDHI inputs and Rust new-chain parity |
