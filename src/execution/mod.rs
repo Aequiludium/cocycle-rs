@@ -14,6 +14,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// batch. Counts depend on the selected algorithm and are not comparable across
 /// metrics or versions. These controls impose neither a memory quota nor a
 /// thread limit.
+/// Hausdorff calls count operand/ID checks, point and coordinate visits, ID
+/// copying and result writes. A sample matrix shares one budget across all pairs;
+/// its numeric and identity allocations are fallible but have no memory quota.
 /// Directed path terminals count edge/path/coordinate visits, sparse elimination
 /// or real numerical arithmetic and certificate checks. Persistence shares one
 /// budget across all stages and ordinary reduction. Real chain, snapshot and

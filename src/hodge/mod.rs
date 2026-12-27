@@ -13,14 +13,15 @@
 //! rank/residual checks and supports factorized static/persistent path action.
 //! It does not reinterpret modular coordinates or integer filtered-cell inputs.
 
-mod path;
 mod spectrum;
 pub use crate::eigensolver::IterativeOptions;
+pub use spectrum::{HodgeEigenpairs, HodgeSpectrum, SpectrumOptions};
+
+mod path;
 pub use path::{
     PathRealChain, PathRealLaplacian, compute_persistent_path_laplacian,
     compute_persistent_path_laplacian_with, compute_real_path_chain, compute_real_path_chain_with,
 };
-pub use spectrum::{HodgeEigenpairs, HodgeSpectrum, SpectrumOptions};
 
 use crate::complex::FilteredComplex;
 use crate::execution::{Execution, WorkBudget};

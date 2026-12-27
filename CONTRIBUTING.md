@@ -73,12 +73,16 @@ domains use the checks below as well.
 
 ## Verification
 
+The optional [feature index](https://github.com/Aequiludium/cocycle-rs/blob/main/governance.json) reuses existing checks and records
+version-bound caller evidence; see [feature plans](docs/development/testing.md#feature-plans-and-execution-evidence).
+It does not replace the full checks or the native/performance protocols below.
+
 Run these from the repository root for Rust changes. CI distributes them across
 quality, test, and MSRV jobs:
 
 ```sh
 cargo fmt --all -- --check
-rustfmt --edition 2024 --check tools/diagram_dump.rs tools/benchmark_driver.rs benches/native/cocycle.rs tools/reference/rips_cocycle.rs tools/reference/sparse_cocycle.rs tools/reference/homology_operator.rs benches/pipeline/cocycle.rs benches/distances/cocycle.rs tools/reference/dirac_cocycle.rs
+rustfmt --edition 2024 --check tools/diagram_dump.rs tools/benchmark_driver.rs benches/native/cocycle.rs tools/reference/rips_cocycle.rs tools/reference/sparse_cocycle.rs tools/reference/homology_operator.rs benches/pipeline/cocycle.rs benches/distances/cocycle.rs tools/reference/dirac_cocycle.rs tools/reference/learning_handoff.rs
 rustfmt --edition 2024 --config skip_children=true --check benches/optimization/cocycle.rs benches/optimization/dense_core.rs
 cargo clippy --locked --all-targets --all-features -- -D warnings
 cargo test --locked --all-features
@@ -101,6 +105,10 @@ cargo run --locked --example path_homology
 cargo run --locked --example path_persistence
 cargo run --locked --example path_laplacian
 rustfmt --edition 2024 --check tools/reference/path_real.rs
+cargo run --locked --example sheaf_probe
+cargo run --locked --example filtration_feedback
+cargo test --locked --example sheaf_probe --example filtration_feedback
+cargo test --locked --release --example sheaf_probe --example filtration_feedback
 cargo run --locked --example persistent_laplacian
 cargo test --locked --example critical_sets
 cargo test --locked --release --example critical_sets
@@ -115,6 +123,8 @@ python3 tools/check_artifacts.py
 python3 tools/check_docs.py
 python3 -m unittest discover -s tools -p 'test_*.py'
 cargo build --locked
+rustc --test --edition 2024 -D warnings tools/reference/learning_handoff.rs --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps -o target/learning-handoff-tests
+target/learning-handoff-tests
 rustdoc --edition 2024 --test README.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 -D warnings --test docs/getting-started/quickstart.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
 rustdoc --edition 2024 -D warnings --test docs/guides/diagram-distances.md --extern cocycle=target/debug/libcocycle.rlib -L dependency=target/debug/deps
@@ -344,9 +354,13 @@ migration steps. GitHub Release reuses that section rather than a separate histo
    through the normal PR process.
 2. Use a clean checkout of that merged commit. Confirm `git status --short` is
    empty and all required CI checks succeeded for its exact SHA, including the
-   package job. That job builds the archive, runs its `square`, `diagram_analysis`,
-   `diagram_distances` and `complex_construction` examples, and tests the packaged
-   construction example. Do not substitute checks from an earlier PR commit.
+   package job. That job builds the archive, runs the curated packaged examples
+   `square`, `diagram_analysis`, `diagram_distances`, `hausdorff`, `comparison_routes`,
+   `complex_construction`, `critical_sets`, `homology_operators`, `sheaf_probe`,
+   `filtration_feedback` and `hodge_laplacian`, and tests the packaged
+   `complex_construction`, `critical_sets`, `hausdorff`, `comparison_routes`,
+   `sheaf_probe` and `filtration_feedback` examples. Do not substitute checks from
+   an earlier PR commit.
 3. Inspect `cargo package --locked --list` for unintended files and run
    `cargo publish --locked --registry crates-io --dry-run` from that checkout.
    Authenticate as a crates.io owner using `cargo login` if needed. Then run
