@@ -540,6 +540,8 @@ jobs:
       - run: cargo test --locked --release --example comparison_routes
       - run: cargo run --locked --example critical_sets
       - run: cargo run --locked --example homology_operators
+      - run: cargo run --locked --example path_homology
+      - run: cargo run --locked --example path_persistence
       - run: cargo run --locked --example sheaf_probe
       - run: cargo run --locked --example filtration_feedback
       - run: cargo test --locked --example sheaf_probe --example filtration_feedback
@@ -579,6 +581,8 @@ jobs:
       - run: cargo test --locked --release --example comparison_routes
       - run: cargo run --locked --example critical_sets
       - run: cargo run --locked --example homology_operators
+      - run: cargo run --locked --example path_homology
+      - run: cargo run --locked --example path_persistence
       - run: cargo run --locked --example sheaf_probe
       - run: cargo run --locked --example filtration_feedback
       - run: cargo test --locked --example sheaf_probe --example filtration_feedback
