@@ -126,9 +126,11 @@ finite hand checks, with their own evidence and no algorithm acceptance claim.
 
 ## Single-scale spectral and Dirac handoff: #88
 
-Stage A is an interface contract. The real Laplacian/Dirac producers remain
-#73/#74, and new result readers remain #109. No numerical solver, manufactured
-spectral result or mandatory persistence call is introduced here. Existing
+Historical Stage A context: at this stack entry the real Laplacian/Dirac
+producers remain #73/#74 and new result readers remain #109; the bounded
+operators and readers were subsequently integrated through #134 (see the
+current coverage table below). No numerical solver, manufactured spectral
+result or mandatory persistence call is introduced at this interface stage. Existing
 `SimplicialComplex`, `SimplicialStage`, signed incidence and `FilteredComplex`
 stay in their original owners. The runnable
 [stage extraction](../guides/interface-contracts.md#read-a-signed-stage-for-a-matrix-consumer)
@@ -189,10 +191,11 @@ cannot be promoted by a matrix export. Weighted generalized and normalized
 operators retain their separate definitions; an ordinary Euclidean solver is
 not valid for an arbitrary G-self-adjoint coordinate matrix.
 
-Stage B stays open: after the actual #73/#74/#109 producers exist, run a small
-direct input-to-operator-to-reader workflow, compare action and requested
-representation, independently check eigenpairs/nullity/Dirac grading, and record
-extraction versus solving costs. Current doctests and integer checks establish
+Historical Stage B follow-up: the actual #73/#74/#109 producers have since been
+integrated through #134, including direct input-to-operator-to-reader workflows,
+independent eigenpair/nullity/Dirac checks and extraction versus solving
+evidence; remaining general/scalable extensions are tracked in the coverage
+table below. Current doctests and integer checks establish
 only the source/interface contract. The existing implicit PH fast path and its
 performance gates are untouched.
 
@@ -687,10 +690,10 @@ in the retained example-process duration; there is no comparative timing claim.
 | #88 | Real Hodge/Dirac action and owned numerical results integrated through #134; direct examples and independent references | General Grams, full Dirac spectra and numerical index certification remain separate. |
 | #89 | Bounded real persistent operators integrated through #134, with actual same-source pairs, spectra and independent exact/numerical controls | Scalable sparse persistent spectra remain outside the bounded dense route. |
 | #90 | Actual #75 class queries, finite transport, barcode and raw-D witnesses; separate-PH integration regression | Bounded coordinate-inclusion route accepted; no global stretch or arbitrary-map claim. |
-| #91 | Existing diagram comparison/scalar-consumer doctest and direct-object comparability table | #110's selected non-diagram data/result comparison and relevant analysis. |
-| #92 | Ordered exchange contract; bounded #111 Rust spectral export, optional graph/stage exporter and separate scikit-learn execution with complete key joins | Replay both routes using the pinned optional tool environment; general external trainer/binding, graph/stage production integration and scalable spectral work remain separate. |
+| #91 | Existing diagram comparison/scalar-consumer doctest and direct-object comparability table; #139/#110 selected Euclidean Hausdorff and identified point-set direct-comparison routes with independent references | Further non-diagram comparison families and production integration remain separate. |
+| #92 | Ordered exchange contract; bounded #111 Rust spectral export, optional graph/stage exporter and separate scikit-learn execution with complete key joins | Scheduled replay of both routes using the pinned optional tool environment; general external trainer/binding, graph/stage production integration and scalable spectral work remain separate. |
 | #93 | Explicit application update/recompute loop, analytic contraction, finite differences and GUDHI PH; tie counterexample | Research decision complete; general gradient/training APIs deferred with stated conditions. |
-| #109 | Owned actual spectral/F2 results and independent direct example consumers integrated through #134 | Unified serialization and Rust-to-external-learning feature production remain separate. |
+| #109 | Owned actual spectral/F2 results and independent direct example consumers integrated through #134; bounded #111 Rust persistent-spectral export and external consumer reproduction | Unified serialization and production external-training integration remain separate. |
 | #94 | Fixed combined source disposition/cost audit; owned-stage/F3/witness/consumer regression and full local checks | Approved main integration and exact-head hosted/native acceptance; no release claim. |
 
 The table covers the planned direct edges: topology-to-single-scale computation,
