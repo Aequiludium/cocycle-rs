@@ -33,12 +33,14 @@ discovery skips optional real-process cases without their packages/worker. The
 tests and uses a separate learning-only environment with GUDHI absent.
 
 The external runtime accepts only `records.jsonl` and `manifest.json`. The manifest
-contains sample IDs/order, source snapshots, a shared ascending vertex universe,
-the stage grid, labels and split keys; it contains no original vertices, edges,
-births or coordinate values. The consumer validates the exported record's own
-shape, incidence and identities, then encodes only its values. Original data
-remains in `fixture.json` for `validate_export` and GUDHI to independently check
-the source truth; the model process never opens that file or calls the oracle.
+contains sample IDs/order, source snapshots, a shared ascending vertex-ID universe,
+the stage grid, labels and split keys, without per-cell births or coordinate
+values. Each exported record declares its own ordered 0/1-cell bases, signed
+incidence boundary and supplied vertex coordinates. The consumer validates that
+record shape, incidence and identities, then encodes only its declared values.
+Original data remains in `fixture.json` for `validate_export` and GUDHI to
+independently check the source truth; the model process never opens that file or
+calls the oracle.
 For a standalone replay in the learning-only environment:
 
 ```sh

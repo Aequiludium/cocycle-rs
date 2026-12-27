@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Add a bounded optional supplied-graph/stage exporter and separate scikit-learn
+  route checks with complete sample/stage joins, independent signed-incidence and
+  GUDHI source checks, retained provenance and an isolated learning-only reference
+  job. The external consumer protocol uses `--manifest` instead of `--fixture`.
+
 - Reuse incremental adjacent column bases in exact F2 family/history queries;
   retain independent raw-boundary validation and document
   eager stage storage. Extend seeded properties, integer epsilon coverage and

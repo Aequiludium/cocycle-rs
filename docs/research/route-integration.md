@@ -532,9 +532,14 @@ replay of returned predictions. Source/base SHA, dirty state, source/binary/inpu
 hashes, pinned dependencies and process costs accompany each run. Empty stages,
 isolates and nonconsecutive original vertex IDs are exercised explicitly.
 The external consumer receives exported records plus a sample/layout/label
-manifest, without original vertices, edges, births or coordinates. Original-data
-and GUDHI checks remain in the independent oracle; GUDHI is not a learning runtime
-dependency. The fixture exporter rejects total input above 1 MiB or 128 samples.
+manifest. The manifest contains sample keys/order, source snapshots, the shared
+ascending vertex-ID universe, stage grid, labels and split keys, without per-cell
+births or coordinate values. Each exported record declares its own ordered 0/1-cell
+bases, signed incidence boundary and supplied vertex coordinates, so the consumer
+can encode declared values without opening the source fixture. Original fixture
+data and GUDHI sublevel checks remain in the independent oracle only; GUDHI is
+not a learning runtime dependency. The fixture exporter rejects total input above
+1 MiB or 128 samples.
 
 This selects the original graph route without requiring new spectral features.
 #111 still owns persistent-spectrum feature/export/model integration; no ordinary
